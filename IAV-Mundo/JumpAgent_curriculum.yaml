@@ -1,10 +1,3 @@
-# MP2 — JumpAgent com curriculum learning
-# Uso: mlagents-learn JumpAgent_curriculum.yaml --run-id=jump_curr_01
-#
-# Thresholds: a recompensa máxima por episódio é < 1 (time penalty + custo dos saltos),
-# e baixa à medida que o percurso cresce. Por isso o threshold desce lição a lição:
-#   recompensa média ≈ p·(≈0.8–0.9) + (1−p)·(−1)  →  threshold 0.6 ≈ 85–90 % de sucesso.
-
 behaviors:
   JumpAgent:
     trainer_type: ppo
@@ -33,7 +26,7 @@ behaviors:
 environment_parameters:
   difficulty:
     curriculum:
-      - name: L0_plano            # sem buracos: navegar e aprender que saltar custa
+      - name: L0_plano            # sem buracos, navegar ate ao alvo e aprender que saltar custa
         completion_criteria:
           measure: reward
           behavior: JumpAgent
@@ -41,7 +34,7 @@ environment_parameters:
           min_lesson_length: 100
           threshold: 0.8
         value: 0
-      - name: L1_estreito         # 1 buraco a 50 % do alcance: saltar é necessário
+      - name: L1_estreito         # 1 buraco, aprender quando saltar e necessario
         completion_criteria:
           measure: reward
           behavior: JumpAgent
@@ -49,7 +42,7 @@ environment_parameters:
           min_lesson_length: 100
           threshold: 0.75
         value: 1
-      - name: L2_largo            # 1 buraco a 85–95 % do alcance: timing (saltar na borda)
+      - name: L2_largo            # 1 buraco maior
         completion_criteria:
           measure: reward
           behavior: JumpAgent
@@ -57,7 +50,7 @@ environment_parameters:
           min_lesson_length: 200
           threshold: 0.7
         value: 2
-      - name: L3_varios           # 2–3 buracos aleatórios: encadear saltos
+      - name: L3_varios           # 2 a 3 buracos aleatorios
         completion_criteria:
           measure: reward
           behavior: JumpAgent
@@ -65,5 +58,5 @@ environment_parameters:
           min_lesson_length: 200
           threshold: 0.6
         value: 3
-      - name: L4_ilhas            # 3 buracos + plataformas desalinhadas: direcção do salto
+      - name: L4_ilhas            # 3 buracos e plataformas desalinhadas
         value: 4

@@ -50,9 +50,15 @@ public class JumpAgent : Agent
 
     [Header("Recompensa")]
     public float jumpCost = 0.01f;
+    public float uselessJumpPenalty = 0.1f; //v2
     public bool useCrossingReward = false; // caso queira recompensar por atravesar um buraco
     public float crossingReward = 0.1f;
     public float fallY = -2f;
+
+    // [NOVO] Sondas de chao + espera apos aterrar
+    [Header("Sondas de chao")]
+    public float[] probeDistances = { 0.75f, 1.25f, 1.75f, 2.5f, 3.25f }; //v2
+    public int landingCooldown = 5; //v2
 
     [Header("Curriculo")]
     public int defaultDifficulty = 0;
@@ -87,6 +93,8 @@ public class JumpAgent : Agent
     private bool reachedTarget;
     private bool hasEpisodeData;
     private int currentDifficulty;
+    private bool airborneFromJump; //v2
+    private int holesAtTakeoff; //v2
 
     public float JumpRange => 2f * jumpSpeed / gravity * moveSpeed;
 
@@ -116,15 +124,27 @@ public class JumpAgent : Agent
         holesCrossed = 0;
         reachedTarget = false;
         hasEpisodeData = true;
+
+        // [NOVO] resets do salto
+        airborneFromJump = false;
+        holesAtTakeoff = 0;
     }
 
     public override void CollectObservations(VectorSensor sensor)
     {
         Vector3 toTarget = targetTransform.localPosition - transform.localPosition;
-        sensor.AddObservation(toTarget.normalized);
-        sensor.AddObservation(Mathf.Clamp01(toTarget.magnitude / maxObsDistance));
-        sensor.AddObservation(controller.isGrounded ? 1f : 0f);
-        sensor.AddObservation(Mathf.Clamp(velocity.y / jumpSpeed, -1f, 1f));
+        sensor.AddObservation(toTarget.normalized); // 3
+        sensor.AddObservation(Mathf.Clamp01(toTarget.magnitude / maxObsDistance)); // 1
+        sensor.AddObservation(controller.isGrounded ? 1f : 0f); // 1
+        sensor.AddObservation(Mathf.Clamp(velocity.y / jumpSpeed, -1f, 1f)); //1
+
+        // Total: 6 -> Behavior Parameters > Space Size = 6
+
+        // [NOVO] sondas: 1 = ha chao a essa distancia, 0 = buraco
+        foreach (float dist in probeDistances)
+            sensor.AddObservation(FloorAhead(dist) ? 1f : 0f);                        // +5
+
+        // Total: 11 -> Behavior Parameters > Space Size = 11
     }
 
     public override void OnActionReceived(ActionBuffers actions)
@@ -144,12 +164,26 @@ public class JumpAgent : Agent
             velocity.y = jumpSpeed;
             jumpsThisEpisode++;
             AddReward(-jumpCost);
+
+            // [NOVO] registar a descolagem para avaliar o salto quando aterrar
+            airborneFromJump = true;
+            holesAtTakeoff = holesCrossed;
         }
 
         velocity.y -= gravity * Time.deltaTime;
         controller.Move((horizontal + Vector3.up * velocity.y) * Time.deltaTime);
 
         CheckHoleCrossing();
+
+        // [NOVO] aterrou depois de um salto: atravessou algum buraco?
+        if (airborneFromJump && controller.isGrounded)
+        {
+            airborneFromJump = false;
+            if (holesCrossed == holesAtTakeoff)
+            {;
+                AddReward(-uselessJumpPenalty);
+            }
+        }
 
         if (transform.localPosition.y < fallY)
         {
@@ -205,11 +239,21 @@ public class JumpAgent : Agent
     {
         if (!controller.isGrounded) return;
         while (holesCrossed < holeFarEdges.Count &&
-               transform.localPosition.z > holeFarEdges[holesCrossed] + 0.3f)
+               transform.localPosition.z > holeFarEdges[holesCrossed] -0.4f)
         {
             holesCrossed++;
             if (useCrossingReward) AddReward(crossingReward); // uma vez por buraco
         }
+    }
+
+    // [NOVO] raio vertical a 'distance' metros a frente dos pes
+    private bool FloorAhead(float distance)
+    {
+        Vector3 feet = transform.position + Vector3.down * (controller.height / 2f);
+        Vector3 origin = feet + transform.forward * distance + Vector3.up * 0.5f;
+        return Physics.Raycast(origin, Vector3.down, out RaycastHit hit, 3.5f,
+                               Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
+               && hit.collider.CompareTag("Floor");
     }
 
     private void RecordEpisodeStats()

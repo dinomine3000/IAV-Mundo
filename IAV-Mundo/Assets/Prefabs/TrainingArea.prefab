@@ -556,7 +556,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Unity.ML-Agents::Unity.MLAgents.Policies.BehaviorParameters
   m_BrainParameters:
-    VectorObservationSize: 6
+    VectorObservationSize: 11
     NumStackedVectorObservations: 1
     m_ActionSpec:
       m_NumContinuousActions: 2
@@ -598,10 +598,18 @@ MonoBehaviour:
   moveSpeed: 4
   jumpSpeed: 7
   gravity: 20
-  jumpCost: 0.01
+  jumpCost: 0.02
+  uselessJumpPenalty: 0.1
   useCrossingReward: 0
   crossingReward: 0.1
   fallY: -2
+  probeDistances:
+  - 0.75
+  - 1.25
+  - 1.75
+  - 2.5
+  - 3.25
+  landingCooldown: 5
   defaultDifficulty: 0
   lessons:
   - name: L0_plano

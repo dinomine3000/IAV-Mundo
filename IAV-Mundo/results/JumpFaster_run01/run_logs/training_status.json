@@ -1,0 +1,32 @@
+{
+    "difficulty": {
+        "lesson_num": 0
+    },
+    "JumpAgent": {
+        "checkpoints": [
+            {
+                "steps": 264392,
+                "file_path": "results\\JumpFaster_run01\\JumpAgent\\JumpAgent-264392.onnx",
+                "reward": -0.998753696680069,
+                "creation_time": 1795890970.1454544,
+                "auxillary_file_paths": [
+                    "results\\JumpFaster_run01\\JumpAgent\\JumpAgent-264392.pt"
+                ]
+            }
+        ],
+        "final_checkpoint": {
+            "steps": 264392,
+            "file_path": "results\\JumpFaster_run01\\JumpAgent.onnx",
+            "reward": -0.998753696680069,
+            "creation_time": 1795890970.1454544,
+            "auxillary_file_paths": [
+                "results\\JumpFaster_run01\\JumpAgent\\JumpAgent-264392.pt"
+            ]
+        }
+    },
+    "metadata": {
+        "stats_format_version": "0.3.0",
+        "mlagents_version": "1.1.0",
+        "torch_version": "2.1.1+cpu"
+    }
+}

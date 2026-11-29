@@ -372,7 +372,7 @@ GameObject:
   m_Component:
   - component: {fileID: 441227211964772067}
   m_Layer: 0
-  m_Name: TrainingArea
+  m_Name: JumperTrainingArea
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -414,7 +414,6 @@ GameObject:
   - component: {fileID: 6167696544543546811}
   - component: {fileID: 6589316903147668970}
   - component: {fileID: 6480488009389940417}
-  - component: {fileID: 4494250313349672365}
   m_Layer: 0
   m_Name: Agent
   m_TagString: Untagged
@@ -556,7 +555,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Unity.ML-Agents::Unity.MLAgents.Policies.BehaviorParameters
   m_BrainParameters:
-    VectorObservationSize: 11
+    VectorObservationSize: 5
     NumStackedVectorObservations: 1
     m_ActionSpec:
       m_NumContinuousActions: 2
@@ -595,6 +594,7 @@ MonoBehaviour:
   winMaterial: {fileID: 2100000, guid: c3d8c870656e24f46b8e96adec84f6c6, type: 2}
   loseMaterial: {fileID: 2100000, guid: ce9c40a7909018143add526231d974be, type: 2}
   platformMaterial: {fileID: 2100000, guid: e1451f3516e8cef4b80324f7dae3cb1e, type: 2}
+  wallMaterial: {fileID: 0}
   moveSpeed: 4
   jumpSpeed: 7
   gravity: 20
@@ -610,43 +610,35 @@ MonoBehaviour:
   - 2.5
   - 3.25
   landingCooldown: 5
+  wallHeight: 10
+  wallThickness: 0.4
+  maxWallWidthFrac: 0.6
   defaultDifficulty: 0
   lessons:
-  - name: L0_plano
+  - name: L0_Target
     minHoles: 0
     maxHoles: 0
     minWidthFrac: 0
     maxWidthFrac: 0
     segmentWidth: 6
     maxLateralShift: 0
-  - name: L1_estreito
+    spawnWalls: 0
+  - name: L1_Saltos
     minHoles: 1
     maxHoles: 1
     minWidthFrac: 0.5
     maxWidthFrac: 0.5
     segmentWidth: 6
     maxLateralShift: 0
-  - name: L2_largo
-    minHoles: 1
-    maxHoles: 1
-    minWidthFrac: 0.85
-    maxWidthFrac: 0.95
-    segmentWidth: 6
-    maxLateralShift: 0
-  - name: L3_varios
-    minHoles: 2
-    maxHoles: 3
-    minWidthFrac: 0.5
-    maxWidthFrac: 0.9
-    segmentWidth: 6
-    maxLateralShift: 0
-  - name: L4_ilhas
+    spawnWalls: 0
+  - name: L2_ilhas
     minHoles: 3
     maxHoles: 3
-    minWidthFrac: 0.5
-    maxWidthFrac: 0.75
+    minWidthFrac: 0.2
+    maxWidthFrac: 0.7
     segmentWidth: 3
-    maxLateralShift: 1.5
+    maxLateralShift: 0
+    spawnWalls: 0
   courseStartZ: -11
   flatLength: 14
   firstSegmentLength: 5
@@ -687,11 +679,10 @@ MonoBehaviour:
   m_SensorName: RayNear
   m_DetectableTags:
   - Floor
-  - Target
   m_RaysPerDirection: 1
   m_MaxRayDegrees: 30
   m_SphereCastRadius: 0.2
-  m_RayLength: 4
+  m_RayLength: 2
   m_RayLayerMask:
     serializedVersion: 2
     m_Bits: 4294967291
@@ -701,7 +692,7 @@ MonoBehaviour:
   rayHitColor: {r: 1, g: 0, b: 0, a: 1}
   rayMissColor: {r: 1, g: 1, b: 1, a: 1}
   m_StartVerticalOffset: 0
-  m_EndVerticalOffset: -2.5
+  m_EndVerticalOffset: -2
 --- !u!114 &6480488009389940417
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -717,38 +708,7 @@ MonoBehaviour:
   m_SensorName: RayMid
   m_DetectableTags:
   - Floor
-  - Target
   m_RaysPerDirection: 1
-  m_MaxRayDegrees: 30
-  m_SphereCastRadius: 0.2
-  m_RayLength: 6
-  m_RayLayerMask:
-    serializedVersion: 2
-    m_Bits: 4294967291
-  m_ObservationStacks: 1
-  m_AlternatingRayOrder: 1
-  m_UseBatchedRaycasts: 0
-  rayHitColor: {r: 1, g: 0, b: 0, a: 1}
-  rayMissColor: {r: 1, g: 1, b: 1, a: 1}
-  m_StartVerticalOffset: 0
-  m_EndVerticalOffset: -2
---- !u!114 &4494250313349672365
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7403013747306432875}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6bb6b867a41448888c1cd4f99643ad71, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.ML-Agents::Unity.MLAgents.Sensors.RayPerceptionSensorComponent3D
-  m_SensorName: RayFar
-  m_DetectableTags:
-  - Floor
-  - Target
-  m_RaysPerDirection: 3
   m_MaxRayDegrees: 30
   m_SphereCastRadius: 0.2
   m_RayLength: 8

@@ -19,44 +19,28 @@ behaviors:
         gamma: 0.99
         strength: 1.0
     keep_checkpoints: 5
-    max_steps: 3000000
+    max_steps: 1000000
     time_horizon: 128
     summary_freq: 10000
 
 environment_parameters:
   difficulty:
     curriculum:
-      - name: L0_plano            # sem buracos, navegar ate ao alvo e aprender que saltar custa
+      - name: L0_target         # 1 buraco, aprender quando saltar e necessario
         completion_criteria:
           measure: reward
           behavior: JumpAgent
-          signal_smoothing: true
+          signal_smoothing: false
           min_lesson_length: 100
-          threshold: 0.8
+          threshold: 0.75
         value: 0
-      - name: L1_estreito         # 1 buraco, aprender quando saltar e necessario
+      - name: L1_saltos         # 1 buraco, aprender quando saltar e necessario
         completion_criteria:
           measure: reward
           behavior: JumpAgent
-          signal_smoothing: true
+          signal_smoothing: false
           min_lesson_length: 100
           threshold: 0.75
         value: 1
-      - name: L2_largo            # 1 buraco maior
-        completion_criteria:
-          measure: reward
-          behavior: JumpAgent
-          signal_smoothing: true
-          min_lesson_length: 200
-          threshold: 0.7
+      - name: L2_ilhas            # 3 buracos e plataformas desalinhadas
         value: 2
-      - name: L3_varios           # 2 a 3 buracos aleatorios
-        completion_criteria:
-          measure: reward
-          behavior: JumpAgent
-          signal_smoothing: true
-          min_lesson_length: 200
-          threshold: 0.6
-        value: 3
-      - name: L4_ilhas            # 3 buracos e plataformas desalinhadas
-        value: 4

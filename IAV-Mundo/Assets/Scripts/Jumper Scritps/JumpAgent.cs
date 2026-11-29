@@ -22,10 +22,13 @@ public class JumpAgent : Agent
         public float segmentWidth;
         [Tooltip("Desvio lateral maximo entre plataformas consecutivas")] //---
         public float maxLateralShift;
+        [Tooltip("Cria paredes aleatorias na fase")]
+        public bool spawnWalls;
 
         public Lesson(string name, int minHoles, int maxHoles,
                       float minWidthFrac, float maxWidthFrac,
-                      float segmentWidth, float maxLateralShift)
+                      float segmentWidth, float maxLateralShift,
+                      bool spawnWalls = false)
         {
             this.name = name;
             this.minHoles = minHoles;
@@ -34,6 +37,7 @@ public class JumpAgent : Agent
             this.maxWidthFrac = maxWidthFrac;
             this.segmentWidth = segmentWidth;
             this.maxLateralShift = maxLateralShift;
+            this.spawnWalls = spawnWalls;
         }
     }
 
@@ -42,6 +46,7 @@ public class JumpAgent : Agent
     public Material winMaterial;
     public Material loseMaterial;
     public Material platformMaterial;
+    public Material wallMaterial;
 
     [Header("Movimento")]
     public float moveSpeed = 4f;
@@ -60,16 +65,22 @@ public class JumpAgent : Agent
     public float[] probeDistances = { 0.75f, 1.25f, 1.75f, 2.5f, 3.25f }; //v2
     public int landingCooldown = 5; //v2
 
+    [Header("Paredes")]
+    public float wallHeight = 1f;
+    public float wallThickness = 0.4f;
+    [Range(0.2f, 0.7f)]
+    public float maxWallWidthFrac = 0.6f;
+
     [Header("Curriculo")]
     public int defaultDifficulty = 0;
     public Lesson[] lessons = new Lesson[]
     {
-        //          nome               holes     hole width    width.plat   desvio
-        new Lesson("L0_plano",         0, 0,    0.00f, 0.00f,      6f,        0f),
-        new Lesson("L1_estreito",      1, 1,    0.50f, 0.50f,      6f,        0f),
-        new Lesson("L2_largo",         1, 1,    0.85f, 0.95f,      6f,        0f),
-        new Lesson("L3_varios",        2, 3,    0.50f, 0.90f,      6f,        0f),
-        new Lesson("L4_ilhas",         3, 3,    0.50f, 0.75f,      3f,        1.5f),
+        //          nome               holes     hole width    width.plat   desvio     paredes
+        new Lesson("L0_plano",         0, 0,    0.00f, 0.00f,      6f,        0f,        false),
+        new Lesson("L1_estreito",      1, 1,    0.50f, 0.50f,      6f,        0f,        false),
+        new Lesson("L2_largo",         1, 1,    0.85f, 0.95f,      6f,        0f,        false),
+        new Lesson("L3_varios",        2, 3,    0.50f, 0.90f,      6f,        0f,        false),
+        new Lesson("L4_ilhas",         3, 3,    0.50f, 0.75f,      3f,        1.5f,      false),
     };
 
     public float courseStartZ = -11f;
@@ -101,7 +112,6 @@ public class JumpAgent : Agent
     public override void Initialize()
     {
         controller = GetComponent<CharacterController>();
-        controller.stepOffset = 0.3f;
     }
 
     public override void OnEpisodeBegin()
@@ -136,15 +146,6 @@ public class JumpAgent : Agent
         sensor.AddObservation(toTarget.normalized); // 3
         sensor.AddObservation(Mathf.Clamp01(toTarget.magnitude / maxObsDistance)); // 1
         sensor.AddObservation(controller.isGrounded ? 1f : 0f); // 1
-        sensor.AddObservation(Mathf.Clamp(velocity.y / jumpSpeed, -1f, 1f)); //1
-
-        // Total: 6 -> Behavior Parameters > Space Size = 6
-
-        // [NOVO] sondas: 1 = ha chao a essa distancia, 0 = buraco
-        foreach (float dist in probeDistances)
-            sensor.AddObservation(FloorAhead(dist) ? 1f : 0f);                        // +5
-
-        // Total: 11 -> Behavior Parameters > Space Size = 11
     }
 
     public override void OnActionReceived(ActionBuffers actions)
@@ -180,7 +181,7 @@ public class JumpAgent : Agent
         {
             airborneFromJump = false;
             if (holesCrossed == holesAtTakeoff)
-            {;
+            {
                 AddReward(-uselessJumpPenalty);
             }
         }
@@ -239,21 +240,11 @@ public class JumpAgent : Agent
     {
         if (!controller.isGrounded) return;
         while (holesCrossed < holeFarEdges.Count &&
-               transform.localPosition.z > holeFarEdges[holesCrossed] -0.4f)
+               transform.localPosition.z > holeFarEdges[holesCrossed] - 0.4f)
         {
             holesCrossed++;
             if (useCrossingReward) AddReward(crossingReward); // uma vez por buraco
         }
-    }
-
-    // [NOVO] raio vertical a 'distance' metros a frente dos pes
-    private bool FloorAhead(float distance)
-    {
-        Vector3 feet = transform.position + Vector3.down * (controller.height / 2f);
-        Vector3 origin = feet + transform.forward * distance + Vector3.up * 0.5f;
-        return Physics.Raycast(origin, Vector3.down, out RaycastHit hit, 3.5f,
-                               Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
-               && hit.collider.CompareTag("Floor");
     }
 
     private void RecordEpisodeStats()
@@ -301,6 +292,10 @@ public class JumpAgent : Agent
             targetTransform.localPosition = new Vector3(
                 Random.Range(-halfW + margin, halfW - margin), targetHeight,
                 z + Random.Range(6f, flatLength - 1f));
+
+            if (L.spawnWalls)
+                SpawnBlockingWallsZeroHoles(x, z, flatLength, L.segmentWidth, spawn.z, targetTransform.localPosition.z);
+
             return spawn;
         }
 
@@ -322,7 +317,11 @@ public class JumpAgent : Agent
                 x = Mathf.Clamp(x + Random.Range(-L.maxLateralShift, L.maxLateralShift),
                                 -maxCourseX, maxCourseX);
 
+            // z agora e a aresta frontal (borda inicial) da proxima plataforma
             CreateSegment(x, z, len, L.segmentWidth);
+
+            if (L.spawnWalls)
+                SpawnEdgeWallOnPlatform(x, z, L.segmentWidth);
 
             if (last)
             {
@@ -333,6 +332,64 @@ public class JumpAgent : Agent
             z += len;
         }
         return spawn;
+    }
+
+    private void SpawnBlockingWallsZeroHoles(float centerX, float startZ, float length,
+                                             float segmentWidth, float spawnZ, float targetZ)
+    {
+        float minZ = Mathf.Min(spawnZ, targetZ) + 1.5f;
+        float maxZ = Mathf.Max(spawnZ, targetZ) - 1.5f;
+        if (maxZ - minZ < wallThickness + 0.5f) return;
+
+        int wallCount = Random.Range(1, 3);
+        float span = (maxZ - minZ) / wallCount;
+
+        for (int i = 0; i < wallCount; i++)
+        {
+            float bandMinZ = minZ + i * span;
+            float bandMaxZ = bandMinZ + span - wallThickness;
+            if (bandMaxZ <= bandMinZ) continue;
+
+            float wallZ = Random.Range(bandMinZ, bandMaxZ);
+            // Garante sempre passagem lateral livre (ate maxWallWidthFrac da largura)
+            float wallW = segmentWidth * Random.Range(0.25f, maxWallWidthFrac);
+            bool fromLeft = (i % 2 == 0) ? (Random.value > 0.5f) : (Random.value <= 0.5f);
+
+            float halfSegW = segmentWidth / 2f;
+            float wallCenterX = fromLeft
+                ? (centerX - halfSegW + wallW / 2f)
+                : (centerX + halfSegW - wallW / 2f);
+
+            CreateWall(wallCenterX, wallZ, wallThickness, wallW, wallHeight);
+        }
+    }
+
+    private void SpawnEdgeWallOnPlatform(float centerX, float platformStartZ, float segmentWidth)
+    {
+        // Coloca a parede na borda inicial da plataforma seguinte, deixando passagem para alcancar a plataforma
+        float wallW = segmentWidth * Random.Range(0.25f, maxWallWidthFrac);
+        float halfSegW = segmentWidth / 2f;
+        bool onLeft = Random.value > 0.5f;
+
+        float wallCenterX = onLeft
+            ? (centerX - halfSegW + wallW / 2f)
+            : (centerX + halfSegW - wallW / 2f);
+
+        CreateWall(wallCenterX, platformStartZ, wallThickness, wallW, wallHeight);
+    }
+
+    private void CreateWall(float centerX, float startZ, float length, float width, float height)
+    {
+        var wall = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        wall.name = "Wall";
+        wall.tag = "Floor";
+        wall.transform.SetParent(courseRoot, false);
+        wall.transform.localPosition = new Vector3(centerX, height / 2f, startZ + length / 2f);
+        wall.transform.localScale = new Vector3(width, height, length);
+
+        var mat = wallMaterial != null ? wallMaterial : platformMaterial;
+        if (mat != null)
+            wall.GetComponent<MeshRenderer>().sharedMaterial = mat;
     }
 
     private void CreateSegment(float centerX, float startZ, float length, float width)

@@ -1,0 +1,50 @@
+{
+    "difficulty": {
+        "lesson_num": 2
+    },
+    "JumpAgent": {
+        "checkpoints": [
+            {
+                "steps": 499986,
+                "file_path": "results\\SimpleJumper_run01\\JumpAgent\\JumpAgent-499986.onnx",
+                "reward": 0.24844572237559728,
+                "creation_time": 1795974069.0575693,
+                "auxillary_file_paths": [
+                    "results\\SimpleJumper_run01\\JumpAgent\\JumpAgent-499986.pt"
+                ]
+            },
+            {
+                "steps": 999999,
+                "file_path": "results\\SimpleJumper_run01\\JumpAgent\\JumpAgent-999999.onnx",
+                "reward": 0.7939382763924422,
+                "creation_time": 1795975330.0995429,
+                "auxillary_file_paths": [
+                    "results\\SimpleJumper_run01\\JumpAgent\\JumpAgent-999999.pt"
+                ]
+            },
+            {
+                "steps": 1000030,
+                "file_path": "results\\SimpleJumper_run01\\JumpAgent\\JumpAgent-1000030.onnx",
+                "reward": 0.7945259989948448,
+                "creation_time": 1795975330.1926386,
+                "auxillary_file_paths": [
+                    "results\\SimpleJumper_run01\\JumpAgent\\JumpAgent-1000030.pt"
+                ]
+            }
+        ],
+        "final_checkpoint": {
+            "steps": 1000030,
+            "file_path": "results\\SimpleJumper_run01\\JumpAgent.onnx",
+            "reward": 0.7945259989948448,
+            "creation_time": 1795975330.1926386,
+            "auxillary_file_paths": [
+                "results\\SimpleJumper_run01\\JumpAgent\\JumpAgent-1000030.pt"
+            ]
+        }
+    },
+    "metadata": {
+        "stats_format_version": "0.3.0",
+        "mlagents_version": "1.1.0",
+        "torch_version": "2.1.1+cpu"
+    }
+}

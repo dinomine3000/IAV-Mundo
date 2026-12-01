@@ -60,11 +60,6 @@ public class JumpAgent : Agent
     public float crossingReward = 0.1f;
     public float fallY = -2f;
 
-    // [NOVO] Sondas de chao + espera apos aterrar
-    [Header("Sondas de chao")]
-    public float[] probeDistances = { 0.75f, 1.25f, 1.75f, 2.5f, 3.25f }; //v2
-    public int landingCooldown = 5; //v2
-
     [Header("Paredes")]
     public float wallHeight = 1f;
     public float wallThickness = 0.4f;
@@ -78,9 +73,7 @@ public class JumpAgent : Agent
         //          nome               holes     hole width    width.plat   desvio     paredes
         new Lesson("L0_plano",         0, 0,    0.00f, 0.00f,      6f,        0f,        false),
         new Lesson("L1_estreito",      1, 1,    0.50f, 0.50f,      6f,        0f,        false),
-        new Lesson("L2_largo",         1, 1,    0.85f, 0.95f,      6f,        0f,        false),
-        new Lesson("L3_varios",        2, 3,    0.50f, 0.90f,      6f,        0f,        false),
-        new Lesson("L4_ilhas",         3, 3,    0.50f, 0.75f,      3f,        1.5f,      false),
+        new Lesson("L2_ilhas",         3, 3,    0.50f, 0.75f,      3f,        1.5f,      false),
     };
 
     public float courseStartZ = -11f;

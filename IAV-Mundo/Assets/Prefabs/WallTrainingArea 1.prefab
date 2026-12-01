@@ -600,9 +600,9 @@ MonoBehaviour:
   jumpSpeed: 7
   gravity: 20
   jumpCost: 0.02
-  uselessJumpPenalty: 0.1
+  uselessJumpPenalty: 0
   useCrossingReward: 0
-  crossingReward: 0.1
+  crossingReward: 0
   fallY: -2
   probeDistances:
   - 0.75
@@ -628,16 +628,8 @@ MonoBehaviour:
     minHoles: 1
     maxHoles: 1
     minWidthFrac: 0.5
-    maxWidthFrac: 0.5
-    segmentWidth: 6
-    maxLateralShift: 0
-    spawnWalls: 1
-  - name: L2_ilhas
-    minHoles: 3
-    maxHoles: 3
-    minWidthFrac: 0.2
     maxWidthFrac: 0.7
-    segmentWidth: 3
+    segmentWidth: 6
     maxLateralShift: 0
     spawnWalls: 1
   courseStartZ: -11

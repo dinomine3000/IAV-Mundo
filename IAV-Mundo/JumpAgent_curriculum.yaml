@@ -33,7 +33,7 @@ environment_parameters:
           signal_smoothing: false
           min_lesson_length: 100
           threshold: 0.75
-        value: 0
+        value: 2
       - name: L1_saltos         # 1 buraco, aprender quando saltar e necessario
         completion_criteria:
           measure: reward

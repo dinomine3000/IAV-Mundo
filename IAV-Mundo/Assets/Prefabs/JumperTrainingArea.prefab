@@ -626,8 +626,8 @@ MonoBehaviour:
   - name: L1_Saltos
     minHoles: 1
     maxHoles: 1
-    minWidthFrac: 0.5
-    maxWidthFrac: 0.5
+    minWidthFrac: 0.2
+    maxWidthFrac: 0.7
     segmentWidth: 6
     maxLateralShift: 0
     spawnWalls: 0

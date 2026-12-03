@@ -32,19 +32,6 @@ public static class PlacedFeatures
         return Registry.TryGetValue(featureId, out feature);
     }
 
-    public static IReadOnlyList<PlacedFeature> All => OrderedFeatures;
-
-    public static int GetMaxSearchRadius()
-    {
-        int maxRadius = 0;
-        for (int i = 0; i < OrderedFeatures.Count; i++)
-        {
-            if (OrderedFeatures[i].ChunkSearchRadius > maxRadius)
-                maxRadius = OrderedFeatures[i].ChunkSearchRadius;
-        }
-        return maxRadius;
-    }
-
     public static List<PlacedFeatureInstance> GetInstancesForChunk(
         Vector2Int targetChunk,
         Chunk.ColumnGenerationParams colParams)
@@ -81,11 +68,27 @@ public static class PlacedFeatures
 
     private static void RegisterDefaults()
     {
+        Register(new RavinePlacedFeature(
+            featureId: "ravine",
+            chunkSearchRadius: 3,
+            sameTypeSpacing: 90f,
+            anyFeatureSpacing: 12f,
+            noiseScale: 0.5f,
+            noiseThreshold: 0.78f,
+            sampleStep: 8,
+            maxLength: 45f,
+            stepSize: 1f,
+            turnNoiseScale: 0.06f,
+            maxTurnRadiansPerStep: 0.14f,
+            baseHalfWidth: 2.5f,
+            maxDepth: 18f,
+            minCarveDepth: 3f));
+
         var poplarTestTreeLayout = TreeBlockLayouts.CreateStandardTree(
-        logType: BlockTypes.LOG,
-        leafType: BlockTypes.LEAVES,
-        trunkHeight: 5,
-        crownRadius: 2);
+            logType: BlockTypes.LOG,
+            leafType: BlockTypes.LEAVES,
+            trunkHeight: 5,
+            crownRadius: 2);
 
         Register(new TreePlacedFeature(
             featureId: "poplar_test_tree",

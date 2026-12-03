@@ -7,9 +7,14 @@ public class BlockTypes
     public static Dictionary<string, BlockType> BLOCKS_TYPES = new Dictionary<string, BlockType>();
 
     public static BlockType AIR = registerBlock("air", new BlockType(new(0, 0), false));
+    public static BlockType LEAVES = registerBlock("leaves", new BlockType(new(80, 48)));
     public static BlockType STONE = registerBlock("stone", new BlockType(new(16, 0)));
     public static BlockType BEDROCK = registerBlock("bedrock", new BlockType(new(16, 16)));
     public static BlockType SNOW = registerBlock("snow", new BlockType(new(32, 64)));
+    public static BlockType LOG = registerBlock("log", 
+        new BlockType(new(64, 16))
+        .WithFaceTexture(Block.CubeFace.Top, new(80, 16))
+        .WithFaceTexture(Block.CubeFace.Bottom, new(80, 16)));
     public static BlockType GRASS = registerBlock("grass",
          new BlockType(new(48, 0))
          .WithFaceTexture(Block.CubeFace.Top, new(128, 32))

@@ -40,7 +40,9 @@ public class WorldManager : MonoBehaviour
 
     void Start()
     {
-        lastPlayerChunk = GetPlayerChunk();
+        Vector2Int? lastPlayerChunkOpt = GetPlayerChunk();
+        if(!lastPlayerChunkOpt.HasValue) return;
+        lastPlayerChunk = lastPlayerChunkOpt.Value;
         float diff = (initialGridSize - 1)/2f;
         int min = -Mathf.FloorToInt(diff);
         int max = Mathf.CeilToInt(diff);
@@ -72,7 +74,9 @@ public class WorldManager : MonoBehaviour
     }
     void Update()
     {
-        Vector2Int current = GetPlayerChunk();
+        Vector2Int? currentOpt = GetPlayerChunk();
+        if(!currentOpt.HasValue) return;
+        Vector2Int current = currentOpt.Value;
         if(current != lastPlayerChunk)
         {
             lastPlayerChunk = current;
@@ -90,8 +94,9 @@ public class WorldManager : MonoBehaviour
             renderRoutine = StartCoroutine(RenderChunks(needed));   
         }
     }
-    Vector2Int GetPlayerChunk()
+    Vector2Int? GetPlayerChunk()
     {
+        if(player == null) return null;
         Vector3 pos = player.position;
         return new Vector2Int(
             Mathf.FloorToInt(pos.x / Chunk.chunkSize),
@@ -214,7 +219,7 @@ public class WorldManager : MonoBehaviour
         chunk.Setup(scale, octaves, persistence, maxSolidHeight, chunkHeight, waterLevel, mountainHeight, baseTerrainHeight, beachBreakHeight);
         if(chunkSavedData.ContainsKey(coord))
             chunk.SetSavedData(chunkSavedData[coord]);
-        chunk.Initialize(new(coord.x, coord.y), chunkMaterial, chunkTransparentMaterial, this);
+        chunk.Initialize(new(coord.x, coord.y), this);
         activeChunks.Add(coord, chunkObj);
         return true;
     }

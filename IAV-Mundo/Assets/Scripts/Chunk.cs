@@ -36,14 +36,14 @@ public class Chunk : MonoBehaviour
     private Dictionary<Vector3Int, BlockType> savedData = null;
 
     public Vector2Int worldOffset; // coordenada do chunk no mundo (em chunks)
-    public void Initialize(Vector2Int offset, Material mat, Material transparentMat, WorldManager manager)
+    public void Initialize(Vector2Int offset, WorldManager manager, bool doPlacedFeatures = true)
     {
         worldOffset = offset;
-        chunkMaterial = mat;
-        chunkTransparentMaterial = transparentMat;
+        chunkMaterial = manager.chunkMaterial;
+        chunkTransparentMaterial = manager.chunkTransparentMaterial;
         worldManager = manager;
         InitializeChunk(); // usa worldOffset para coordenadas globais
-        PlacedFeatures.ApplyAllToChunk(this);
+        if(doPlacedFeatures) PlacedFeatures.ApplyAllToChunk(this);
         LoadData();
         //DrawChunk();
 
@@ -225,7 +225,7 @@ public class Chunk : MonoBehaviour
             else if (surfaceBlockCount == 0 && y <= p.waterLevel && oceanNoise < 0.75)
             {
                 type = BlockTypes.WATER;
-                if (y < p.chunkHeight - 1 && column[y + 1] == BlockTypes.WATER) // matches IsWater() check in column
+                if (y < p.chunkHeight - 1 && (column[y + 1].IsSameBlock(BlockTypes.WATER) || column[y + 1].IsSameBlock(BlockTypes.FULL_WATER)))
                     type = BlockTypes.FULL_WATER;
             }
 

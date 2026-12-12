@@ -15,7 +15,7 @@ GameObject:
   - component: {fileID: 3126751752983922727}
   m_Layer: 3
   m_Name: Chunk
-  m_TagString: Untagged
+  m_TagString: Block
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -111,6 +111,7 @@ MonoBehaviour:
   beachBreakHeight: 5
   vegetationThreshold: 0.5
   chunkMaterial: {fileID: 0}
+  chunkTransparentMaterial: {fileID: 0}
   caveScale: 0.1
   caveMinThreshold: 0.485
   caveMaxThreshold: 0.545

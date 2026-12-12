@@ -4,10 +4,14 @@ using UnityEngine;
 public class ArenaGenerator : MonoBehaviour
 {
     public const int ArenaChunks = 5;
+    private const string AgentName = "Agent";
+    private const string TargetName = "Target";
 
     [Header("World & Chunk References")]
     public WorldManager worldManager;
     public Chunk chunkPrefab;
+    public GameObject agent;
+    public GameObject target;
 
     [Header("Arena Placement & Noise Offset")]
     public Vector2Int noiseCoordinateOffset = new Vector2Int(500, 500);
@@ -17,24 +21,22 @@ public class ArenaGenerator : MonoBehaviour
 
     [Header("Ravine & Markers")]
     public PlacedFeature ravineFeature;
-    public BlockType agentMarkerBlock = BlockTypes.STONE;
-    public BlockType targetMarkerBlock = BlockTypes.DIRT;
+    public PlacedFeature treeFeature;
+    public bool generateTrees = true;
     public bool applyPlacedFeatures = false;
-
+    public bool noVisuals = true;
+    public Vector2Int ravinePos = new(0, 0);
     [Header("Diagnostics")]
     public bool verboseRavineLogs = true;
 
     private readonly Dictionary<Vector2Int, Chunk> spawnedChunks = new();
-    private GameObject agentMarkerObj;
-    private GameObject targetMarkerObj;
 
     private void Start()
     {
-        GenerateArena();
     }
 
     [ContextMenu("Generate 5x5 Arena")]
-    public void GenerateArena()
+    public void GenerateArena(bool doRavines = false)
     {
         ClearArena();
 
@@ -55,6 +57,11 @@ public class ArenaGenerator : MonoBehaviour
         {
             bool found = PlacedFeatures.TryGet("ravine", out ravineFeature);
             LogDiag($"Lookup 'ravine' in PlacedFeatures: found={found}, ravineFeature={(ravineFeature != null ? ravineFeature.FeatureId : "NULL")}");
+        }
+        if (generateTrees && treeFeature == null)
+        {
+            bool foundTree = PlacedFeatures.TryGet(PlacedFeatures.TREE_ID, out treeFeature);
+            LogDiag($"Lookup 'tree' in PlacedFeatures: found={foundTree}, treeFeature={(treeFeature != null ? treeFeature.FeatureId : "NULL")}");
         }
 
         int half = ArenaChunks / 2;
@@ -91,7 +98,8 @@ public class ArenaGenerator : MonoBehaviour
             chunk.Initialize(
                 noiseChunkCoord,
                 worldManager,
-                doPlacedFeatures: applyPlacedFeatures);
+                doPlacedFeatures: false);
+            worldManager.AddChunk(noiseChunkCoord, chunk.gameObject);
 
             spawnedChunks[visualChunkCoord] = chunk;
         }
@@ -104,14 +112,15 @@ public class ArenaGenerator : MonoBehaviour
         int agentTopY = FindHighestSolidY(agentWorldXZ.x, agentWorldXZ.y, "Agent");
         int targetTopY = FindHighestSolidY(targetWorldXZ.x, targetWorldXZ.y, "Target");
 
-        agentMarkerObj = CreateMarkerCube("AgentMarker", new Vector3(agentWorldXZ.x, agentTopY + 1f, agentWorldXZ.y), Color.cyan);
-        targetMarkerObj = CreateMarkerCube("TargetMarker", new Vector3(targetWorldXZ.x, targetTopY + 1f, targetWorldXZ.y), Color.red);
+        PlacePOI(AgentName, new Vector3(agentWorldXZ.x, agentTopY + 1f, agentWorldXZ.y));
+        PlacePOI(TargetName, new Vector3(targetWorldXZ.x, targetTopY + 1f, targetWorldXZ.y));
 
-        CarveRavineAcrossBeeLine(agentWorldXZ, agentTopY, targetWorldXZ, targetTopY);
+        if (generateTrees) GenerateTreesInArena();
+        if(doRavines) CarveRavineAcrossBeeLine(agentWorldXZ, agentTopY, targetWorldXZ, targetTopY);
 
         foreach (Chunk chunk in spawnedChunks.Values)
         {
-            chunk.DrawChunk();
+            chunk.DrawChunk(noVisuals: noVisuals);
         }
     }
 
@@ -121,15 +130,26 @@ public class ArenaGenerator : MonoBehaviour
         {
             if (chunk != null)
             {
+                worldManager.removeChunk(chunk.worldOffset);
                 Destroy(chunk.gameObject);
             }
         }
         spawnedChunks.Clear();
-
-        if (agentMarkerObj != null) Destroy(agentMarkerObj);
-        if (targetMarkerObj != null) Destroy(targetMarkerObj);
+        ravinePos = new(0, 0);
     }
 
+    public bool IsAgentWithinRavineDistance(float maxDistance)
+    {
+        if (agent == null || maxDistance < 0f || (ravinePos.x == 0 && ravinePos.y == 0)) return false;
+
+        if (maxDistance < 0f) return false;
+
+        Vector2 agentXZ = new Vector2(agent.transform.localPosition.x, agent.transform.localPosition.z);
+        Vector2 ravineXZ = new Vector2(ravinePos.x, ravinePos.y);
+        float maxSqrDist = maxDistance * maxDistance;
+
+        return (agentXZ - ravineXZ).sqrMagnitude <= maxSqrDist;
+    }
     private void CarveRavineAcrossBeeLine(
         Vector2Int agentXZ,
         int agentY,
@@ -156,6 +176,7 @@ public class ArenaGenerator : MonoBehaviour
         Vector2 mid = Vector2.Lerp(start, end, 0.5f);
         int midX = Mathf.RoundToInt(mid.x);
         int midZ = Mathf.RoundToInt(mid.y);
+        ravinePos = new(midX, midZ);
         LogDiag($"[Stage 1 - Midpoint] agent={agentXZ} (y={agentY}), target={targetXZ} (y={targetY}), beeLine={beeLine}, rawMid={mid}, roundedMid=({midX}, {midZ}), sqrMag={beeLine.sqrMagnitude:F2}");
 
         if (beeLine.sqrMagnitude < 0.001f)
@@ -231,16 +252,6 @@ public class ArenaGenerator : MonoBehaviour
             _ => new Vector2Int(minCoord, along),
         };
     }
-
-    private int GetChunkHeight()
-    {
-        foreach (Chunk c in spawnedChunks.Values)
-        {
-            if (c != null) return c.chunkHeight;
-        }
-        return worldManager != null ? worldManager.chunkHeight : 16;
-    }
-
     private int FindHighestSolidY(int worldX, int worldZ, string label)
     {
         bool ok = TryGetChunkAndLocal(worldX, worldZ, out Chunk chunk, out int lx, out int lz);
@@ -261,18 +272,6 @@ public class ArenaGenerator : MonoBehaviour
 
         Debug.LogWarning($"[ArenaGenerator][Stage 2 - Y Level] {label} ({worldX}, {worldZ}) -> chunk={chunk.name}, local=({lx}, {lz}) had NO solid block; defaulting Y=1.");
         return 1;
-    }
-
-    private void SetWorldBlock(int worldX, int worldY, int worldZ, BlockType type)
-    {
-        if (worldY < 0) return;
-        if (!TryGetChunkAndLocal(worldX, worldZ, out Chunk chunk, out int lx, out int lz))
-            return;
-
-        if (worldY < chunk.chunkHeight)
-        {
-            chunk.chunkData[lx, worldY, lz].type = type;
-        }
     }
 
     private bool TryGetChunkAndLocal(int worldX, int worldZ, out Chunk chunk, out int lx, out int lz)
@@ -308,26 +307,40 @@ public class ArenaGenerator : MonoBehaviour
         return true;
     }
 
-    private GameObject CreateMarkerCube(string markerName, Vector3 localPos, Color color)
+    private void PlacePOI(string markerName, Vector3 localPos)
     {
-        GameObject cube = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        cube.name = markerName;
-        cube.transform.SetParent(transform);
-        cube.transform.localPosition = localPos;
-        cube.transform.localScale = Vector3.one * 0.85f;
-
-        Renderer r = cube.GetComponent<Renderer>();
-        if (r != null)
+        if(string.Equals(markerName, AgentName))
         {
-            r.material.color = color;
+            agent.transform.localPosition = localPos;
+        }
+        else
+        {
+            target.transform.localPosition = localPos;
+        }
+    }
+    private void GenerateTreesInArena()
+    {
+        if (treeFeature == null)
+        {
+            Debug.LogWarning("[ArenaGenerator] treeFeature is NULL. Assign one in Inspector or register 'tree' in PlacedFeatures.");
+            return;
         }
 
-        Collider col = cube.GetComponent<Collider>();
-        if (col != null)
+        foreach (var kvp in spawnedChunks)
         {
-            Destroy(col);
-        }
+            Chunk chunk = kvp.Value;
+            if (chunk == null || chunk.chunkData == null) continue;
 
-        return cube;
+            Chunk.ColumnGenerationParams colParams = chunk.GetColumnParams();
+            Vector2Int chunkPos = chunk.worldOffset;
+
+            var featureInstances = new List<PlacedFeatureInstance>();
+            treeFeature.CollectInstancesInArea(chunkPos, colParams, featureInstances);
+
+            for (int j = 0; j < featureInstances.Count; j++)
+            {
+                treeFeature.ApplyToChunk(featureInstances[j], chunk, chunkPos);
+            }
+        }
     }
 }

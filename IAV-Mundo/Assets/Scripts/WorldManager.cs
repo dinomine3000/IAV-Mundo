@@ -137,6 +137,11 @@ public class WorldManager : MonoBehaviour
             activeChunks.Remove(vec);
         }   
     }
+
+    public void removeChunk(Vector2Int chunkCoords)
+    {
+        activeChunks.Remove(chunkCoords);
+    }
     
     IEnumerator BuildChunks(List<Vector2Int> chunksNeeded)
     {
@@ -222,6 +227,11 @@ public class WorldManager : MonoBehaviour
         chunk.Initialize(new(coord.x, coord.y), this);
         activeChunks.Add(coord, chunkObj);
         return true;
+    }
+
+    public void AddChunk(Vector2Int coord, GameObject chunkObj)
+    {
+        activeChunks.Add(coord, chunkObj);
     }
 
     public Chunk GetChunk(Vector2Int chunkPos)

@@ -1,0 +1,32 @@
+{
+    "difficulty": {
+        "lesson_num": 1
+    },
+    "RavineAgent": {
+        "checkpoints": [
+            {
+                "steps": 342258,
+                "file_path": "results\\RavineAgent_run02\\RavineAgent\\RavineAgent-342258.onnx",
+                "reward": null,
+                "creation_time": 1797088014.3219419,
+                "auxillary_file_paths": [
+                    "results\\RavineAgent_run02\\RavineAgent\\RavineAgent-342258.pt"
+                ]
+            }
+        ],
+        "final_checkpoint": {
+            "steps": 342258,
+            "file_path": "results\\RavineAgent_run02\\RavineAgent.onnx",
+            "reward": null,
+            "creation_time": 1797088014.3219419,
+            "auxillary_file_paths": [
+                "results\\RavineAgent_run02\\RavineAgent\\RavineAgent-342258.pt"
+            ]
+        }
+    },
+    "metadata": {
+        "stats_format_version": "0.3.0",
+        "mlagents_version": "1.1.0",
+        "torch_version": "2.1.1+cpu"
+    }
+}

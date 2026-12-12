@@ -421,6 +421,9 @@ MonoBehaviour:
   speed: 10
   playerCamera: {fileID: 330585546}
   mouseSensitivity: 20
+  ravineAgentPrefab: {fileID: 7789131488351798736, guid: 008736a39863fb14a820020c2a1550b6, type: 3}
+  spawnRadius: 10
+  highSpawnY: 50
 --- !u!136 &420915235
 CapsuleCollider:
   m_ObjectHideFlags: 0

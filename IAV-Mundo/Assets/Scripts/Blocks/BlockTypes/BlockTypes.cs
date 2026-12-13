@@ -9,6 +9,7 @@ public class BlockTypes
     public static BlockType AIR = registerBlock("air", new BlockType(new(0, 0), false));
     public static BlockType LEAVES = registerBlock("leaves", new BlockType(new(80, 48)));
     public static BlockType STONE = registerBlock("stone", new BlockType(new(16, 0)));
+    public static BlockType DIAMOND_ORE = registerBlock("diamond_ore", new BlockType(new(32, 48)));
     public static BlockType BEDROCK = registerBlock("bedrock", new BlockType(new(16, 16)));
     public static BlockType SNOW = registerBlock("snow", new BlockType(new(32, 64)));
     public static BlockType LOG = registerBlock("log", 

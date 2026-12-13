@@ -106,8 +106,8 @@ public class MinerActions : MonoBehaviour
         dog.enabled = false; // pára o agente RL
 
         Vector3 side = transform.position + transform.right * 1.5f;
-        Vector3Int column = VoxelWorldQuery.WorldToBlock(side);
-        int top = VoxelWorldQuery.GetTopSolidY(world, column.x, column.z);
+        Vector3Int column = WorldManager.WorldToBlock(side);
+        int top = world.GetTopSolidY(column.x, column.z);
         float y = top >= 0 ? top + 1f: transform.position.y;
 
         dogController.enabled = false;

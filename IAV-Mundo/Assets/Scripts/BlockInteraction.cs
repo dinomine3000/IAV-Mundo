@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using System.Collections.Generic;
 using UnityEngine.UI;
 using UnityEngine.Windows;
 
@@ -46,12 +47,6 @@ public class BlockInteraction : MonoBehaviour
         }
     }
 
-    void RedrawNeighbour(Vector2Int coord)
-    {
-        Chunk c = worldManager.GetChunk(coord);
-        if (c != null) c.DrawChunk();
-    }
-
     void PlaceBlock()
     {
         Ray ray = new Ray(Camera.main.transform.position, Camera.main.transform.forward);
@@ -64,37 +59,13 @@ public class BlockInteraction : MonoBehaviour
 
     void ModifyBlock(Vector3 worldPos, BlockType type)
     {
-        int cs = Chunk.chunkSize;
-        int bx = Mathf.RoundToInt(worldPos.x);
-        int by = Mathf.RoundToInt(worldPos.y);
-        int bz = Mathf.RoundToInt(worldPos.z);
+        Vector3Int b = WorldManager.WorldToBlock(worldPos);
+        if (!worldManager.TryGetBlock(b.x, b.y, b.z, out Block block)) return;
+        if (type.IsSameBlock(BlockTypes.AIR) && type.IsSameBlock(block.type)) return;
 
-        Vector2Int chunkCoord = new Vector2Int(
-                Mathf.FloorToInt((float)bx / cs),
-                Mathf.FloorToInt((float)bz / cs));
-
-        Chunk chunk = worldManager.GetChunk(chunkCoord);
-        if (chunk == null) return;
-
-        int localX = bx - chunkCoord.x * cs;
-        int localY = by;
-        int localZ = bz - chunkCoord.y * cs;
-
-        if (localX < 0 || localX >= cs ||
-                localY < 1 || localY >= chunk.chunkHeight ||
-                localZ < 0 || localZ >= cs) return;
-
-
-        Block block = chunk.chunkData[localX, localY, localZ];
-        if(type.IsSameBlock(BlockTypes.AIR) && type.IsSameBlock(block.type)) return;
-        chunk.ChangeBlock(new Vector3Int(localX, localY, localZ), type);
-
-        chunk.DrawChunk();
-
-        if (localX == 0) RedrawNeighbour(chunkCoord + Vector2Int.left);
-        if (localX == cs - 1) RedrawNeighbour(chunkCoord + Vector2Int.right);
-        if (localZ == 0) RedrawNeighbour(chunkCoord + Vector2Int.down);
-        if (localZ == cs - 1) RedrawNeighbour(chunkCoord + Vector2Int.up);
+        var dirty = new HashSet<Vector2Int>();
+        if (!worldManager.SetBlock(b.x, b.y, b.z, type, dirty)) return;
+        worldManager.RedrawChunks(dirty);
     }
 
     public void changePlaceType(BlockType blockType)

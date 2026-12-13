@@ -26,7 +26,7 @@ public class MinerSpawner : MonoBehaviour
 
     private IEnumerator Start()
     {
-        Vector2Int playerChunk = VoxelWorldQuery.BlockToChunk(
+        Vector2Int playerChunk = WorldManager.BlockToChunk(
             Mathf.FloorToInt(player.position.x), Mathf.FloorToInt(player.position.z));
 
         var candidates = new List<Vector2Int> { playerChunk + preferredChunkOffset };
@@ -112,15 +112,15 @@ public class MinerSpawner : MonoBehaviour
     private bool IsValidSpot(int wx, int wz, out Vector3Int spot)
     {
         spot = default;
-        int top = VoxelWorldQuery.GetTopSolidY(worldManager, wx, wz);
+        int top = worldManager.GetTopSolidY(wx, wz);
         if (top < 1) return false;
 
-        if (!VoxelWorldQuery.TryGetBlock(worldManager, wx, top, wz, out Block ground)) return false;
+        if (!worldManager.TryGetBlock(wx, top, wz, out Block ground)) return false;
         if (ground.type.IsSameBlock(BlockTypes.LEAVES) || ground.type.IsSameBlock(BlockTypes.LOG)) return false;
 
         for (int y = top + 1; y <= top + 2; y++)
         {
-            if (!VoxelWorldQuery.TryGetBlock(worldManager, wx, y, wz, out Block b)) return false;
+            if (!worldManager.TryGetBlock(wx, y, wz, out Block b)) return false;
             if (b.isSolid() || b.IsWater()) return false;
         }
 

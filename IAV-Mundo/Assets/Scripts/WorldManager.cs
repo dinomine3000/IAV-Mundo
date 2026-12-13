@@ -242,4 +242,74 @@ public class WorldManager : MonoBehaviour
         }
         return null;
     }
+
+    public static Vector3Int WorldToBlock(Vector3 p)
+    {
+        return new Vector3Int(Mathf.RoundToInt(p.x), Mathf.RoundToInt(p.y), Mathf.RoundToInt(p.z));
+    }
+
+    public static Vector2Int BlockToChunk(int wx, int wz)
+    {
+        return new Vector2Int(
+            Mathf.FloorToInt(wx / (float)Chunk.chunkSize),
+            Mathf.FloorToInt(wz / (float)Chunk.chunkSize));
+    }
+
+    public bool TryGetChunkAt(int wx, int wz, out Chunk chunk, out int lx, out int lz, out Vector2Int chunkCoord)
+    {
+        chunkCoord = BlockToChunk(wx, wz);
+        lx = wx - chunkCoord.x * Chunk.chunkSize;
+        lz = wz - chunkCoord.y * Chunk.chunkSize;
+        chunk = GetChunk(chunkCoord);
+        return chunk != null && chunk.chunkData != null;
+    }
+
+    public bool IsColumnLoaded(int wx, int wz)
+    {
+        return TryGetChunkAt(wx, wz, out _, out _, out _, out _);
+    }
+
+    public bool TryGetBlock(int wx, int wy, int wz, out Block block)
+    {
+        block = null;
+        if (!TryGetChunkAt(wx, wz, out Chunk chunk, out int lx, out int lz, out _)) return false;
+        if (wy < 0 || wy >= chunk.chunkHeight) return false;
+        block = chunk.chunkData[lx, wy, lz];
+        return block != null;
+    }
+
+    public int GetTopSolidY(int wx, int wz)
+    {
+        if (!TryGetChunkAt(wx, wz, out Chunk chunk, out int lx, out int lz, out _)) return -1;
+        for (int y = chunk.chunkHeight - 1; y >= 0; y--)
+            if (chunk.chunkData[lx, y, lz].isSolid()) return y;
+        return -1;
+    }
+
+    public bool SetBlock(int wx, int wy, int wz, BlockType type, HashSet<Vector2Int> dirtyChunks)
+    {
+        if (!TryGetChunkAt(wx, wz, out Chunk chunk, out int lx, out int lz, out Vector2Int coord)) return false;
+        if (wy < 1 || wy >= chunk.chunkHeight) return false;
+
+        chunk.ChangeBlock(new Vector3Int(lx, wy, lz), type);
+
+        if (dirtyChunks != null)
+        {
+            dirtyChunks.Add(coord);
+            if (lx == 0) dirtyChunks.Add(coord + Vector2Int.left);
+            if (lx == Chunk.chunkSize - 1) dirtyChunks.Add(coord + Vector2Int.right);
+            if (lz == 0) dirtyChunks.Add(coord + Vector2Int.down);
+            if (lz == Chunk.chunkSize - 1) dirtyChunks.Add(coord + Vector2Int.up);
+        }
+        return true;
+    }
+
+    public void RedrawChunks(HashSet<Vector2Int> dirtyChunks)
+    {
+        foreach (Vector2Int c in dirtyChunks)
+        {
+            Chunk chunk = GetChunk(c);
+            if (chunk != null) chunk.DrawChunk();
+        }
+    }
 }

@@ -29,7 +29,7 @@ public class MineBuilder : MonoBehaviour
 
     public bool TryBuild(Vector3 origin, Vector3 preferredDirection)
     {
-        Vector3Int o = VoxelWorldQuery.WorldToBlock(origin);
+        Vector3Int o = WorldManager.WorldToBlock(origin);
 
         // Tenta a primeiro direção, se não der, as outras 3
         foreach (Vector3Int d in CandidateDirections(preferredDirection))
@@ -64,11 +64,11 @@ public class MineBuilder : MonoBehaviour
 
     private bool CanBuild(Vector3Int start, Vector3Int d, int depth, out int topY)
     {
-        topY = VoxelWorldQuery.GetTopSolidY(world, start.x, start.z);
+        topY = world.GetTopSolidY(start.x, start.z);
         if (topY < 0) return false;
 
         // Nao começar debaixo de agua
-        if (VoxelWorldQuery.TryGetBlock(world, start.x, topY + 1, start.z, out Block above) && above.IsWater())
+        if (world.TryGetBlock(start.x, topY + 1, start.z, out Block above) && above.IsWater())
             return false;
 
         // O chao do fundo nao pode chegar a bedrock
@@ -82,7 +82,7 @@ public class MineBuilder : MonoBehaviour
             for (int w = -halfW; w <= halfW; w++)
             {
                 Vector3Int c = start + d * f + side * w;
-                if (!VoxelWorldQuery.IsColumnLoaded(world, c.x, c.z)) return false;
+                if (!world.IsColumnLoaded(c.x, c.z)) return false;
             }
         return true;
     }
@@ -114,7 +114,7 @@ public class MineBuilder : MonoBehaviour
         foreach (var kvp in lowestOpen)
             EnsureSolid(kvp.Key.x, kvp.Value - 1, kvp.Key.y, dirty);
 
-        VoxelWorldQuery.RedrawChunks(world, dirty);
+        world.RedrawChunks(dirty);
     }
 
     private void ClearRow(Vector3Int center, Vector3Int side, int width, int yMin, int yMax,
@@ -125,7 +125,7 @@ public class MineBuilder : MonoBehaviour
         {
             Vector3Int c = center + side * w;
             for (int y = yMin; y <= yMax; y++)
-                VoxelWorldQuery.SetBlock(world, c.x, y, c.z, BlockTypes.AIR, dirty);
+                world.SetBlock(c.x, y, c.z, BlockTypes.AIR, dirty);
 
             var key = new Vector2Int(c.x, c.z);
             if (!lowestOpen.TryGetValue(key, out int low) || yMin < low) lowestOpen[key] = yMin;
@@ -134,7 +134,7 @@ public class MineBuilder : MonoBehaviour
 
     private void EnsureSolid(int wx, int wy, int wz, HashSet<Vector2Int> dirty)
     {
-        if (VoxelWorldQuery.TryGetBlock(world, wx, wy, wz, out Block b) && (!b.isSolid() || b.IsWater()))
-            VoxelWorldQuery.SetBlock(world, wx, wy, wz, BlockTypes.STONE, dirty);
+        if (world.TryGetBlock(wx, wy, wz, out Block b) && (!b.isSolid() || b.IsWater()))
+            world.SetBlock(wx, wy, wz, BlockTypes.STONE, dirty);
     }
 }

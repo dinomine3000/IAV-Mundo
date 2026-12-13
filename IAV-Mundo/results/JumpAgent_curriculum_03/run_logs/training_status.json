@@ -1,0 +1,68 @@
+{
+    "difficulty": {
+        "lesson_num": 4
+    },
+    "JumpAgent": {
+        "checkpoints": [
+            {
+                "steps": 1499978,
+                "file_path": "results\\JumpAgent_curriculum_03\\JumpAgent\\JumpAgent-1499978.onnx",
+                "reward": 0.3545595311692783,
+                "creation_time": 1795546802.442926,
+                "auxillary_file_paths": [
+                    "results\\JumpAgent_curriculum_03\\JumpAgent\\JumpAgent-1499978.pt"
+                ]
+            },
+            {
+                "steps": 1999993,
+                "file_path": "results\\JumpAgent_curriculum_03\\JumpAgent\\JumpAgent-1999993.onnx",
+                "reward": 0.21616145286859417,
+                "creation_time": 1795548021.0015364,
+                "auxillary_file_paths": [
+                    "results\\JumpAgent_curriculum_03\\JumpAgent\\JumpAgent-1999993.pt"
+                ]
+            },
+            {
+                "steps": 2499979,
+                "file_path": "results\\JumpAgent_curriculum_03\\JumpAgent\\JumpAgent-2499979.onnx",
+                "reward": 0.35085240176745824,
+                "creation_time": 1795549306.2001963,
+                "auxillary_file_paths": [
+                    "results\\JumpAgent_curriculum_03\\JumpAgent\\JumpAgent-2499979.pt"
+                ]
+            },
+            {
+                "steps": 2999991,
+                "file_path": "results\\JumpAgent_curriculum_03\\JumpAgent\\JumpAgent-2999991.onnx",
+                "reward": 0.42814347261114966,
+                "creation_time": 1795550523.9669418,
+                "auxillary_file_paths": [
+                    "results\\JumpAgent_curriculum_03\\JumpAgent\\JumpAgent-2999991.pt"
+                ]
+            },
+            {
+                "steps": 3000045,
+                "file_path": "results\\JumpAgent_curriculum_03\\JumpAgent\\JumpAgent-3000045.onnx",
+                "reward": 0.43005834668874743,
+                "creation_time": 1795550524.0587964,
+                "auxillary_file_paths": [
+                    "results\\JumpAgent_curriculum_03\\JumpAgent\\JumpAgent-3000045.pt"
+                ]
+            }
+        ],
+        "final_checkpoint": {
+            "steps": 3000045,
+            "file_path": "results\\JumpAgent_curriculum_03\\JumpAgent.onnx",
+            "reward": 0.43005834668874743,
+            "creation_time": 1795550524.0587964,
+            "auxillary_file_paths": [
+                "results\\JumpAgent_curriculum_03\\JumpAgent\\JumpAgent-3000045.pt"
+            ]
+        }
+    },
+    "metadata": {
+        "stats_format_version": "0.3.0",
+        "mlagents_version": "1.1.0",
+        "torch_version": "2.2.2+cpu"
+    }
+}

@@ -66,6 +66,7 @@ public static class PlacedFeatures
         }
     }
 
+    public const string TREE_ID = "poplar_tree";
     private static void RegisterDefaults()
     {
         Register(new RavinePlacedFeature(
@@ -91,7 +92,7 @@ public static class PlacedFeatures
             crownRadius: 2);
 
         Register(new TreePlacedFeature(
-            featureId: "poplar_test_tree",
+            featureId: TREE_ID,
             layout: poplarTestTreeLayout,
             requiredSurfaceBlock: BlockTypes.POPLAR_GRASS,
             chunkSearchRadius: 1,

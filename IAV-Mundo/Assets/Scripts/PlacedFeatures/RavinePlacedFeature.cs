@@ -93,6 +93,16 @@ public class RavinePlacedFeature : PlacedFeature
         Chunk targetChunk,
         Vector2Int chunkPos)
     {
+        float initialAngle = NoiseUtil.FBm(instance.position.x + 1301, instance.position.z + 7717, 1, 0.05f) * Mathf.PI * 2f;
+        GenerateWithAngle(instance, targetChunk, chunkPos, initialAngle);
+    }
+
+    public void GenerateWithAngle(
+        PlacedFeatureInstance instance,
+        Chunk targetChunk,
+        Vector2Int chunkPos,
+        float angle)
+    {
         if (targetChunk == null || targetChunk.chunkData == null) return;
 
         int minX = chunkPos.x * Chunk.chunkSize;
@@ -107,13 +117,10 @@ public class RavinePlacedFeature : PlacedFeature
             return;
         }
 
-        // Map local (lx, lz) -> deepest carve planned for that column by this ravine
         var plans = new Dictionary<Vector2Int, ColumnCarvePlan>();
 
-        float initialAngle = NoiseUtil.FBm(instance.position.x + 1301, instance.position.z + 7717, 1, 0.05f) * Mathf.PI * 2f;
-
-        AccumulatePathPlans(targetChunk, chunkPos, instance.position.x, instance.position.z, initialAngle, +1f, plans);
-        AccumulatePathPlans(targetChunk, chunkPos, instance.position.x, instance.position.z, initialAngle + Mathf.PI, -1f, plans);
+        AccumulatePathPlans(targetChunk, chunkPos, instance.position.x, instance.position.z, angle, +1f, plans);
+        AccumulatePathPlans(targetChunk, chunkPos, instance.position.x, instance.position.z, angle + Mathf.PI, -1f, plans);
 
         foreach (var kvp in plans)
         {
@@ -156,9 +163,6 @@ public class RavinePlacedFeature : PlacedFeature
         {
             float t = Mathf.Clamp01(dist / halfMaxDist);
             float stepDepth = maxDepth * (1f - t);
-
-            if (stepDepth < minCarveDepth)
-                break;
 
             int carveDepth = Mathf.Max(1, Mathf.RoundToInt(stepDepth));
             float width = baseHalfWidth * Mathf.Lerp(1f, 0.5f, t);

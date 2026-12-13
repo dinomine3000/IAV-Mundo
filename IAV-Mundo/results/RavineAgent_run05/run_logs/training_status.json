@@ -1,0 +1,59 @@
+{
+    "difficulty": {
+        "lesson_num": 1
+    },
+    "RavineAgent": {
+        "checkpoints": [
+            {
+                "steps": 231477,
+                "file_path": "results\\RavineAgent_run05\\RavineAgent\\RavineAgent-231477.onnx",
+                "reward": 1.5431478234628837,
+                "creation_time": 1797099513.9872892,
+                "auxillary_file_paths": [
+                    "results\\RavineAgent_run05\\RavineAgent\\RavineAgent-231477.pt"
+                ]
+            },
+            {
+                "steps": 499978,
+                "file_path": "results\\RavineAgent_run05\\RavineAgent\\RavineAgent-499978.onnx",
+                "reward": 2.8123143315315247,
+                "creation_time": 1797102454.2254496,
+                "auxillary_file_paths": [
+                    "results\\RavineAgent_run05\\RavineAgent\\RavineAgent-499978.pt"
+                ]
+            },
+            {
+                "steps": 568118,
+                "file_path": "results\\RavineAgent_run05\\RavineAgent\\RavineAgent-568118.onnx",
+                "reward": 0.8101814990597112,
+                "creation_time": 1797103162.3844984,
+                "auxillary_file_paths": [
+                    "results\\RavineAgent_run05\\RavineAgent\\RavineAgent-568118.pt"
+                ]
+            },
+            {
+                "steps": 873736,
+                "file_path": "results\\RavineAgent_run05\\RavineAgent\\RavineAgent-873736.onnx",
+                "reward": 1.5859266415076412,
+                "creation_time": 1797109684.8180723,
+                "auxillary_file_paths": [
+                    "results\\RavineAgent_run05\\RavineAgent\\RavineAgent-873736.pt"
+                ]
+            }
+        ],
+        "final_checkpoint": {
+            "steps": 873736,
+            "file_path": "results\\RavineAgent_run05\\RavineAgent.onnx",
+            "reward": 1.5859266415076412,
+            "creation_time": 1797109684.8180723,
+            "auxillary_file_paths": [
+                "results\\RavineAgent_run05\\RavineAgent\\RavineAgent-873736.pt"
+            ]
+        }
+    },
+    "metadata": {
+        "stats_format_version": "0.3.0",
+        "mlagents_version": "1.1.0",
+        "torch_version": "2.1.1+cpu"
+    }
+}

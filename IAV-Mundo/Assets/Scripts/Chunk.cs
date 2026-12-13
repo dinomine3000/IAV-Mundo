@@ -36,14 +36,14 @@ public class Chunk : MonoBehaviour
     private Dictionary<Vector3Int, BlockType> savedData = null;
 
     public Vector2Int worldOffset; // coordenada do chunk no mundo (em chunks)
-    public void Initialize(Vector2Int offset, Material mat, Material transparentMat, WorldManager manager)
+    public void Initialize(Vector2Int offset, WorldManager manager, bool doPlacedFeatures = true)
     {
         worldOffset = offset;
-        chunkMaterial = mat;
-        chunkTransparentMaterial = transparentMat;
+        chunkMaterial = manager.chunkMaterial;
+        chunkTransparentMaterial = manager.chunkTransparentMaterial;
         worldManager = manager;
         InitializeChunk(); // usa worldOffset para coordenadas globais
-        PlacedFeatures.ApplyAllToChunk(this);
+        if(doPlacedFeatures) PlacedFeatures.ApplyAllToChunk(this);
         LoadData();
         //DrawChunk();
 
@@ -225,7 +225,7 @@ public class Chunk : MonoBehaviour
             else if (surfaceBlockCount == 0 && y <= p.waterLevel && oceanNoise < 0.75)
             {
                 type = BlockTypes.WATER;
-                if (y < p.chunkHeight - 1 && column[y + 1] == BlockTypes.WATER) // matches IsWater() check in column
+                if (y < p.chunkHeight - 1 && (column[y + 1].IsSameBlock(BlockTypes.WATER) || column[y + 1].IsSameBlock(BlockTypes.FULL_WATER)))
                     type = BlockTypes.FULL_WATER;
             }
 
@@ -263,57 +263,99 @@ public class Chunk : MonoBehaviour
         }
     }
 
-    public void DrawChunk()
+    public void DrawChunk(bool noVisuals = false)
     {
-        List<Vector3> vertices = new();
-        List<int> triangles = new();
-        List<Vector2> uvs = new();
+        List<Vector3> vertices = noVisuals ? null : new();
+        List<int> triangles = noVisuals ? null : new();
+        List<Vector2> uvs = noVisuals ? null : new();
+
+        List<Vector3> colliderVertices = new();
+        List<int> colliderTriangles = new();
+        List<Vector2> colliderUvs = new();
 
         for(int x = 0; x < chunkSize; x++)
         for(int y = 0; y < chunkHeight; y++)
         for(int z = 0; z < chunkSize; z++)
         {
             Block block = chunkData[x, y, z];
-            
+            bool includeInCollider = block.isSolid();
+
             if(!block.isSolid() && !block.IsWater())
             {
-                block.AddNonSolidFaceToMesh(vertices, triangles, uvs);
-                continue;   
+                if(!noVisuals) block.AddNonSolidFaceToMesh(vertices, triangles, uvs);
+                continue;
             }
-            
+
             if(!HasSolidNeighbour(x, y, z + 1, block.IsWater()))
-                block.AddSolidFaceToMesh(Block.CubeFace.Front, vertices, triangles, uvs);
-                
+            {
+                if(!noVisuals) block.AddSolidFaceToMesh(Block.CubeFace.Front, vertices, triangles, uvs);
+                if(includeInCollider) block.AddSolidFaceToMesh(Block.CubeFace.Front, colliderVertices, colliderTriangles, colliderUvs);
+            }
+
             if(!HasSolidNeighbour(x, y, z - 1, block.IsWater()))
-                block.AddSolidFaceToMesh(Block.CubeFace.Back, vertices, triangles, uvs);
-                
+            {
+                if(!noVisuals) block.AddSolidFaceToMesh(Block.CubeFace.Back, vertices, triangles, uvs);
+                if(includeInCollider) block.AddSolidFaceToMesh(Block.CubeFace.Back, colliderVertices, colliderTriangles, colliderUvs);
+            }
+
             if(!HasSolidNeighbour(x, y + 1, z, block.IsWater()))
-                block.AddSolidFaceToMesh(Block.CubeFace.Top, vertices, triangles, uvs);
-                
+            {
+                if(!noVisuals) block.AddSolidFaceToMesh(Block.CubeFace.Top, vertices, triangles, uvs);
+                if(includeInCollider) block.AddSolidFaceToMesh(Block.CubeFace.Top, colliderVertices, colliderTriangles, colliderUvs);
+            }
+
             if(!HasSolidNeighbour(x, y - 1, z, block.IsWater()))
-                block.AddSolidFaceToMesh(Block.CubeFace.Bottom, vertices, triangles, uvs);
-                
+            {
+                if(!noVisuals) block.AddSolidFaceToMesh(Block.CubeFace.Bottom, vertices, triangles, uvs);
+                if(includeInCollider) block.AddSolidFaceToMesh(Block.CubeFace.Bottom, colliderVertices, colliderTriangles, colliderUvs);
+            }
+
             if(!HasSolidNeighbour(x - 1, y, z, block.IsWater()))
-                block.AddSolidFaceToMesh(Block.CubeFace.Left, vertices, triangles, uvs);
-                
+            {
+                if(!noVisuals) block.AddSolidFaceToMesh(Block.CubeFace.Left, vertices, triangles, uvs);
+                if(includeInCollider) block.AddSolidFaceToMesh(Block.CubeFace.Left, colliderVertices, colliderTriangles, colliderUvs);
+            }
+
             if(!HasSolidNeighbour(x + 1, y, z, block.IsWater()))
-                block.AddSolidFaceToMesh(Block.CubeFace.Right, vertices, triangles, uvs);
+            {
+                if(!noVisuals) block.AddSolidFaceToMesh(Block.CubeFace.Right, vertices, triangles, uvs);
+                if(includeInCollider) block.AddSolidFaceToMesh(Block.CubeFace.Right, colliderVertices, colliderTriangles, colliderUvs);
+            }
         }
 
-        Mesh mesh = new Mesh
+        if(!noVisuals)
         {
-            vertices = vertices.ToArray(),
-            triangles = triangles.ToArray(),
-            uv = uvs.ToArray()
+            Mesh mesh = new Mesh
+            {
+                vertices = vertices.ToArray(),
+                triangles = triangles.ToArray(),
+                uv = uvs.ToArray()
+            };
+
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+
+            gameObject.GetOrAddComponent<MeshFilter>().mesh = mesh;
+            MeshRenderer renderer = gameObject.GetOrAddComponent<MeshRenderer>();
+            renderer.material = chunkMaterial;
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        }
+        else if(TryGetComponent<MeshRenderer>(out MeshRenderer existingRenderer))
+        {
+            existingRenderer.enabled = false;
+        }
+
+        Mesh colliderMesh = new Mesh
+        {
+            vertices = colliderVertices.ToArray(),
+            triangles = colliderTriangles.ToArray(),
+            uv = colliderUvs.ToArray()
         };
 
-        mesh.RecalculateNormals();
-        mesh.RecalculateBounds();
+        colliderMesh.RecalculateNormals();
+        colliderMesh.RecalculateBounds();
 
-        gameObject.GetOrAddComponent<MeshFilter>().mesh = mesh;
-        gameObject.GetOrAddComponent<MeshRenderer>().material = chunkMaterial; 
-        gameObject.GetOrAddComponent<MeshCollider>().sharedMesh = mesh;
-        gameObject.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        gameObject.GetOrAddComponent<MeshCollider>().sharedMesh = colliderMesh;
 
         isDrawn = true;
     }

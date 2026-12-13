@@ -5,6 +5,9 @@ TagManager:
   serializedVersion: 3
   tags:
   - AgentAnswer
+  - Floor
+  - Target
+  - Block
   layers:
   - Default
   - TransparentFX
@@ -12,7 +15,7 @@ TagManager:
   - ChunkBlocks
   - Water
   - UI
-  - 
+  - Agent
   - 
   - 
   - 

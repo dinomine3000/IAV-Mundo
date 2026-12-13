@@ -12,7 +12,7 @@ public class MinerSpawner : MonoBehaviour
 
     [Header("Prefabs")]
     public GameObject minerPrefab;
-    //public GameObject dogPrefab;
+    public GameObject dogPrefab;
 
     [Header("Mineiro Localizacao")]
     public Vector2Int preferredChunkOffset = new Vector2Int(1, 0);
@@ -59,27 +59,25 @@ public class MinerSpawner : MonoBehaviour
         GameObject miner = Instantiate(minerPrefab, minerPos, rot);
         miner.name = "Miner_Marco";
 
-        // // ATENCAO: Adicionar o cao na linha abaixo quando for adicionado à scene
-        // "..." dog = null;
-        /*
+        RavineAgentInference2 dog = null;
         if (dogPrefab != null)
         {
             Vector3Int dogBlock = TryFindSpotNear(minerBlock, 3, out Vector3Int found) ? found : minerBlock;
-            Vector3 dogPos = new Vector3(dogBlock.x, dogBlock.y + 0.5f, dogBlock.z);
-            // Criado na raiz da hierarquia: o RLPatrolAgent compara localPosition
+            Vector3 dogPos = new Vector3(dogBlock.x, dogBlock.y + 1f, dogBlock.z);
             GameObject dogObj = Instantiate(dogPrefab, dogPos, rot);
-            dogObj.name = "Dog_Martim";
+            dogObj.name = "Cao_Martim";
+
+            dog = dogObj.GetComponent<RavineAgentInference2>();
         }
-        */
 
         MinerActions actions = miner.GetComponent<MinerActions>();
-        actions.Setup(worldManager, player);
+        if (actions != null) actions.Setup(worldManager, player, dog);
 
         MinerDialogueUI ui = miner.GetComponentInChildren<MinerDialogueUI>(true);
         ui.SetPlayer(player);
     }
 
-    // Procura em espiral a partir do centro do chunk.
+    // Procura uma zona da chunk.
     private bool TryFindSpotInChunk(Vector2Int chunk, out Vector3Int spot)
     {
         int baseX = chunk.x * Chunk.chunkSize;
@@ -93,6 +91,20 @@ public class MinerSpawner : MonoBehaviour
             if (Mathf.Max(Mathf.Abs(dx), Mathf.Abs(dz)) != r) continue;
             if (IsValidSpot(baseX + c + dx, baseZ + c + dz, out spot)) return true;
         }
+        spot = default;
+        return false;
+    }
+
+    // Procura um sítio válido à volta do mineiro.
+    private bool TryFindSpotNear(Vector3Int center, int radius, out Vector3Int spot)
+    {
+        for (int r = 1; r <= radius; r++)
+            for (int dx = -r; dx <= r; dx++)
+                for (int dz = -r; dz <= r; dz++)
+                {
+                    if (Mathf.Max(Mathf.Abs(dx), Mathf.Abs(dz)) != r) continue; // só o anel atual
+                    if (IsValidSpot(center.x + dx, center.z + dz, out spot)) return true;
+                }
         spot = default;
         return false;
     }

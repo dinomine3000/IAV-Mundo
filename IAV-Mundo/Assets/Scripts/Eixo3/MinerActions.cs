@@ -1,12 +1,16 @@
 using Newtonsoft.Json.Linq;
 using TMPro;
 using UnityEngine;
+using UnityEngine.LightTransport;
 
 public class MinerActions : MonoBehaviour
 {
-    //public "..." dog; // JumperAgent
     public MineBuilder mineBuilder;
 
+    public RavineAgentInference2 dog;
+    private CharacterController dogController;
+
+    private WorldManager world;
     private MinerLLMAgent agent;
     private MinerAffinity affinity;
     private TMP_Text agentReplyText;
@@ -33,12 +37,19 @@ public class MinerActions : MonoBehaviour
 
     // Chamado pelo MinerSpawner depois de criar o mineiro e o cão.
     // ATENCAO: Adicionar o cao nos parametros quando for adicionado à scene
-    public void Setup(WorldManager world, Transform playerTransform)
+    public void Setup(WorldManager worldManager, Transform playerTransform, RavineAgentInference2 dogAgent)
     {
+        world = worldManager;
         player = playerTransform;
-        //dog = dogAgent;
+        dog = dogAgent;
         if (mineBuilder != null) mineBuilder.Setup(world);
-        //if (dog != null) dog.OnGoalReached += HandleGoalReached;
+
+        if (dog != null)
+        {
+            dogController = dog.GetComponent<CharacterController>();
+            dog.targetTransform = player;
+            dog.enabled = false;
+        }
     }
 
     private void HandleChangeOpinion(JObject args)
@@ -55,17 +66,16 @@ public class MinerActions : MonoBehaviour
     // Classe para "soltar" o cao
     private void HandleReleaseDog(JObject args)
     {
+        dog.enabled = true;
         dogChasing = true;
-        Debug.Log("SoltarCao: o cão começa a perseguir o jogador.");
-        // TODO JumperAgent
+        Debug.Log("SoltarCao: o cão está a perseguir o jogador.");
     }
 
     // Classe para o cao "parar" e voltar para a posicao inicial
     private void HandleCallDog(JObject args)
     {
-        dogChasing = false;
-        Debug.Log("ChamarCao: o cão começa a perseguir o jogador.");
-        // TODO JumperAgent
+        ReturnDogToMiner();
+        Debug.Log("ChamarCao: o cão voltou para junto do mineiro.");
     }
 
     private void HandleBuildMine(JObject args)
@@ -88,5 +98,20 @@ public class MinerActions : MonoBehaviour
 
         hotbar.AddItemToSlot(BlockTypes.DIAMOND_ORE);
         blockGiven = true;
+    }
+
+    private void ReturnDogToMiner()
+    {
+        dogChasing = false;
+        dog.enabled = false; // pára o agente RL
+
+        Vector3 side = transform.position + transform.right * 1.5f;
+        Vector3Int column = VoxelWorldQuery.WorldToBlock(side);
+        int top = VoxelWorldQuery.GetTopSolidY(world, column.x, column.z);
+        float y = top >= 0 ? top + 1f: transform.position.y;
+
+        dogController.enabled = false;
+        dog.transform.position = new Vector3(column.x, y, column.z);
+        dogController.enabled = true;
     }
 }

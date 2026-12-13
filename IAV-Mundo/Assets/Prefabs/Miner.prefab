@@ -189,7 +189,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0.9, z: 0}
-  m_LocalScale: {x: 0.6, y: 0.9, z: 0.6}
+  m_LocalScale: {x: 0.8, y: 1.2, z: 0.8}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1162460128437103027}
@@ -227,7 +227,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
+  - {fileID: 2100000, guid: 2715db3286580cf4294552a5c7d5a530, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -1059,7 +1059,7 @@ MonoBehaviour:
   minValue: -100
   maxValue: 100
   startValue: 0
-  dislikeThreshold: -50
+  dislikeThreshold: -30
   likeThreshold: 50
   giftThreshold: 35
   pointsPerStep: 10
@@ -1075,8 +1075,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e5f695b132695b045845273349f98d76, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MineBuilder
-  smallDepth: 5
-  largeDepth: 10
+  depth: 5
   holeWidth: 3
   holeLength: 4
   roomWidth: 3
@@ -1115,6 +1114,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MinerActions
   mineBuilder: {fileID: 1576006472762377131}
+  dog: {fileID: 9185618191227423967, guid: 264e899aa14adee43bb5a9be1a8bf08d, type: 3}
 --- !u!1 &5507538298153132394
 GameObject:
   m_ObjectHideFlags: 0

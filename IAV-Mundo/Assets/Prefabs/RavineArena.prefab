@@ -156,6 +156,9 @@ GameObject:
   - component: {fileID: 2004164497055353356}
   - component: {fileID: 1718955846091770377}
   - component: {fileID: 8092638019280253305}
+  - component: {fileID: 5009194363336156378}
+  - component: {fileID: 2397741518817940625}
+  - component: {fileID: 299844377559380110}
   m_Layer: 6
   m_Name: Agent
   m_TagString: Untagged
@@ -256,7 +259,7 @@ CapsuleCollider:
   m_Enabled: 1
   serializedVersion: 2
   m_Radius: 0.5
-  m_Height: 2
+  m_Height: 1.6
   m_Direction: 1
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!143 &7357395106346633651
@@ -277,7 +280,7 @@ CharacterController:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Height: 2
+  m_Height: 1.6
   m_Radius: 0.5
   m_SlopeLimit: 45
   m_StepOffset: 1
@@ -312,12 +315,15 @@ MonoBehaviour:
   maxJumpVelocity: 25
   safeJumpDist: 7
   jumpCost: 0.1
-  progressRewardScale: 0.02
+  progressRewardScale: 0.05
   maxObsDistance: 40
   defaultDifficulty: 0
   timePenalty: 1
   ravineFallDropThreshold: 4
   ravineFallPenalty: 3
+  stuckRadius: 1.2
+  maxStepsInSameSpot: 50
+  stuckPenaltyPerStep: 0.00025
 --- !u!114 &4015082586990187352
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -367,7 +373,7 @@ MonoBehaviour:
   m_RaysPerDirection: 0
   m_MaxRayDegrees: 0
   m_SphereCastRadius: 0.2
-  m_RayLength: 4
+  m_RayLength: 3
   m_RayLayerMask:
     serializedVersion: 2
     m_Bits: 4294967227
@@ -396,7 +402,7 @@ MonoBehaviour:
   m_RaysPerDirection: 0
   m_MaxRayDegrees: 30
   m_SphereCastRadius: 0.2
-  m_RayLength: 16
+  m_RayLength: 32
   m_RayLayerMask:
     serializedVersion: 2
     m_Bits: 4294967291
@@ -405,8 +411,8 @@ MonoBehaviour:
   m_UseBatchedRaycasts: 0
   rayHitColor: {r: 1, g: 0, b: 0, a: 1}
   rayMissColor: {r: 1, g: 1, b: 1, a: 1}
-  m_StartVerticalOffset: 0
-  m_EndVerticalOffset: -1.5
+  m_StartVerticalOffset: 2
+  m_EndVerticalOffset: -10
 --- !u!114 &1718955846091770377
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -423,7 +429,7 @@ MonoBehaviour:
   m_DetectableTags:
   - Block
   m_RaysPerDirection: 1
-  m_MaxRayDegrees: 25
+  m_MaxRayDegrees: 45
   m_SphereCastRadius: 0.2
   m_RayLength: 32
   m_RayLayerMask:
@@ -451,6 +457,93 @@ MonoBehaviour:
   DecisionPeriod: 5
   DecisionStep: 0
   TakeActionsBetweenDecisions: 1
+--- !u!114 &5009194363336156378
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2843965379666782636}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6bb6b867a41448888c1cd4f99643ad71, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.ML-Agents::Unity.MLAgents.Sensors.RayPerceptionSensorComponent3D
+  m_SensorName: RayMid1
+  m_DetectableTags:
+  - Block
+  m_RaysPerDirection: 0
+  m_MaxRayDegrees: 30
+  m_SphereCastRadius: 0.2
+  m_RayLength: 14
+  m_RayLayerMask:
+    serializedVersion: 2
+    m_Bits: 4294967291
+  m_ObservationStacks: 1
+  m_AlternatingRayOrder: 1
+  m_UseBatchedRaycasts: 0
+  rayHitColor: {r: 1, g: 0, b: 0, a: 1}
+  rayMissColor: {r: 1, g: 1, b: 1, a: 1}
+  m_StartVerticalOffset: 2
+  m_EndVerticalOffset: -7
+--- !u!114 &2397741518817940625
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2843965379666782636}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6bb6b867a41448888c1cd4f99643ad71, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.ML-Agents::Unity.MLAgents.Sensors.RayPerceptionSensorComponent3D
+  m_SensorName: RayMid2
+  m_DetectableTags:
+  - Block
+  m_RaysPerDirection: 0
+  m_MaxRayDegrees: 30
+  m_SphereCastRadius: 0.2
+  m_RayLength: 12
+  m_RayLayerMask:
+    serializedVersion: 2
+    m_Bits: 4294967227
+  m_ObservationStacks: 1
+  m_AlternatingRayOrder: 1
+  m_UseBatchedRaycasts: 0
+  rayHitColor: {r: 1, g: 0, b: 0, a: 1}
+  rayMissColor: {r: 1, g: 1, b: 1, a: 1}
+  m_StartVerticalOffset: 2
+  m_EndVerticalOffset: -10
+--- !u!114 &299844377559380110
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2843965379666782636}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6bb6b867a41448888c1cd4f99643ad71, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.ML-Agents::Unity.MLAgents.Sensors.RayPerceptionSensorComponent3D
+  m_SensorName: RayUp
+  m_DetectableTags:
+  - Block
+  m_RaysPerDirection: 0
+  m_MaxRayDegrees: 30
+  m_SphereCastRadius: 0.2
+  m_RayLength: 1
+  m_RayLayerMask:
+    serializedVersion: 2
+    m_Bits: 4294967227
+  m_ObservationStacks: 1
+  m_AlternatingRayOrder: 1
+  m_UseBatchedRaycasts: 0
+  rayHitColor: {r: 1, g: 0, b: 0, a: 1}
+  rayMissColor: {r: 1, g: 1, b: 1, a: 1}
+  m_StartVerticalOffset: 0
+  m_EndVerticalOffset: 10
 --- !u!1 &3683864817547018236
 GameObject:
   m_ObjectHideFlags: 0
@@ -479,7 +572,7 @@ Transform:
   m_GameObject: {fileID: 3683864817547018236}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.5, z: 0}
+  m_LocalPosition: {x: 0, y: 2.9, z: 0}
   m_LocalScale: {x: 0.8, y: 0.8, z: 0.8}
   m_ConstrainProportionsScale: 0
   m_Children: []

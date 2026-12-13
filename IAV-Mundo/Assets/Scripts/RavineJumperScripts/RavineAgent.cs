@@ -43,6 +43,13 @@ public class RavineAgent : Agent
     private float episodeStartTime;
     private bool hasActiveEpisode;
     private float referenceGroundY;
+    [Header("Stuck Detection")]
+    public float stuckRadius = 1.5f;
+    public int maxStepsInSameSpot = 30;
+    public float stuckPenaltyPerStep = 0.01f;
+
+    private Vector3 stuckAnchorPos;
+    private int stepsInSameSpot;
     public override void Initialize()
     {
         controller = GetComponent<CharacterController>();
@@ -50,11 +57,6 @@ public class RavineAgent : Agent
 
     public override void OnEpisodeBegin()
     {
-        if (hasActiveEpisode && MaxStep > 0 && StepCount >= MaxStep)
-        {
-            RecordEpisodeStats(success: false);
-        }
-
         notJumpedOverRavine = true;
         episodeStartTime = Time.time;
         hasActiveEpisode = true;
@@ -69,6 +71,8 @@ public class RavineAgent : Agent
         velocity = Vector3.zero;
         smallestDist = GetHorizontalTargetDistance();
         referenceGroundY = transform.localPosition.y;
+        stuckAnchorPos = transform.localPosition;
+        stepsInSameSpot = 0;
     }
 
     public override void CollectObservations(VectorSensor sensor)
@@ -110,10 +114,13 @@ public class RavineAgent : Agent
                 float t = Mathf.InverseLerp(jumpThreshold, 1f, jumpInput);
                 velocity.y = Mathf.Lerp(minJumpVelocity, maxJumpVelocity, t);
                 isJumping = true;
-                if (notJumpedOverRavine && arenaGenerator.IsAgentWithinRavineDistance(safeJumpDist))
+                if (arenaGenerator.IsAgentWithinRavineDistance(safeJumpDist))
                 {
-                    notJumpedOverRavine = false;
-                    AddReward(jumpCost*2);
+                    if (notJumpedOverRavine)
+                    {
+                        notJumpedOverRavine = false;
+                        //AddReward(jumpCost*2);   
+                    }
                 }
                 else AddReward(-jumpCost);
             }
@@ -121,6 +128,24 @@ public class RavineAgent : Agent
         
         velocity.y -= gravity * Time.deltaTime;
         controller.Move((horizontal + Vector3.up * velocity.y) * Time.deltaTime);
+
+        // stale position check.
+        Vector3 flatPos = new Vector3(transform.localPosition.x, 0f, transform.localPosition.z);
+        Vector3 flatAnchor = new Vector3(stuckAnchorPos.x, 0f, stuckAnchorPos.z);
+
+        if (Vector3.Distance(flatPos, flatAnchor) <= stuckRadius)
+        {
+            stepsInSameSpot++;
+            if (stepsInSameSpot > maxStepsInSameSpot && stuckPenaltyPerStep != 0f)
+            {
+                AddReward(-stuckPenaltyPerStep);
+            }
+        }
+        else
+        {
+            stuckAnchorPos = transform.localPosition;
+            stepsInSameSpot = 0;
+        }
 
         bool nearRavine = arenaGenerator != null && arenaGenerator.IsAgentWithinRavineDistance(safeJumpDist);
         float currentY = transform.localPosition.y;
@@ -142,11 +167,22 @@ public class RavineAgent : Agent
         float deltaDistance = smallestDist - currentTargetDistance;
         if (deltaDistance > 0) AddReward(deltaDistance * progressRewardScale);
         smallestDist = Math.Min(currentTargetDistance, smallestDist);
+
+        if (hasActiveEpisode && MaxStep > 0 && StepCount >= MaxStep - 1)
+        {
+            Finish(false);
+        }
+        if(transform.position.y < 0)
+        {
+            AddReward(-50f);
+            Finish(false);
+        }
     }
 
     public override void Heuristic(in ActionBuffers actionsOut)
     {
         var ca = actionsOut.ContinuousActions;
+        var da = actionsOut.DiscreteActions;
         var keyboard = Keyboard.current;
 
         if (keyboard == null) return;
@@ -158,23 +194,11 @@ public class RavineAgent : Agent
         float vertical = 0;
         if (keyboard.wKey.isPressed || keyboard.upArrowKey.isPressed) vertical = 1f;
         if (keyboard.sKey.isPressed || keyboard.downArrowKey.isPressed) vertical = -1f;
-
-        float jumpLevel = 0.0f;
-        if (keyboard.digit1Key.isPressed) jumpLevel = 0.1f;
-        else if (keyboard.digit2Key.isPressed) jumpLevel = 0.2f;
-        else if (keyboard.digit3Key.isPressed) jumpLevel = 0.3f;
-        else if (keyboard.digit4Key.isPressed) jumpLevel = 0.4f;
-        else if (keyboard.digit5Key.isPressed) jumpLevel = 0.5f;
-        else if (keyboard.digit6Key.isPressed) jumpLevel = 0.6f;
-        else if (keyboard.digit7Key.isPressed) jumpLevel = 0.7f;
-        else if (keyboard.digit8Key.isPressed) jumpLevel = 0.8f;
-        else if (keyboard.digit9Key.isPressed) jumpLevel = 0.9f;
-        else if (keyboard.digit0Key.isPressed) jumpLevel = 1.0f;
+        if (keyboard.spaceKey.isPressed) da[0] = 1;
 
 
         ca[0] = horizontal;
         ca[1] = vertical;
-        ca[2] = jumpLevel;
     }
 
     private void OnTriggerEnter(Collider other)

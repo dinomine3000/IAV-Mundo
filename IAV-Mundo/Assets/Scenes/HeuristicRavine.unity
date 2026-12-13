@@ -167,6 +167,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 639728223648032743, guid: 72bdf75f053205c41a1f5636298bc4aa, type: 3}
+      propertyPath: m_Height
+      value: 1.6
+      objectReference: {fileID: 0}
     - target: {fileID: 1507664606426635011, guid: 72bdf75f053205c41a1f5636298bc4aa, type: 3}
       propertyPath: m_IsActive
       value: 1
@@ -178,6 +182,10 @@ PrefabInstance:
     - target: {fileID: 4930335667469745462, guid: 72bdf75f053205c41a1f5636298bc4aa, type: 3}
       propertyPath: m_Name
       value: RavineArena
+      objectReference: {fileID: 0}
+    - target: {fileID: 7357395106346633651, guid: 72bdf75f053205c41a1f5636298bc4aa, type: 3}
+      propertyPath: m_Height
+      value: 1.6
       objectReference: {fileID: 0}
     - target: {fileID: 8450527043654857676, guid: 72bdf75f053205c41a1f5636298bc4aa, type: 3}
       propertyPath: timePenalty

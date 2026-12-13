@@ -433,12 +433,16 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 639728223648032743, guid: 72bdf75f053205c41a1f5636298bc4aa, type: 3}
       propertyPath: m_Height
-      value: 1.8
+      value: 1.6
       objectReference: {fileID: 0}
     - target: {fileID: 4015082586990187352, guid: 72bdf75f053205c41a1f5636298bc4aa, type: 3}
       propertyPath: m_Model
       value: 
       objectReference: {fileID: 5022602860645237092, guid: 2b4656d201e53624fa61d530c203253a, type: 3}
+    - target: {fileID: 4015082586990187352, guid: 72bdf75f053205c41a1f5636298bc4aa, type: 3}
+      propertyPath: m_BehaviorType
+      value: 2
+      objectReference: {fileID: 0}
     - target: {fileID: 4205067820828426476, guid: 72bdf75f053205c41a1f5636298bc4aa, type: 3}
       propertyPath: noVisuals
       value: 0
@@ -449,7 +453,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7357395106346633651, guid: 72bdf75f053205c41a1f5636298bc4aa, type: 3}
       propertyPath: m_Height
-      value: 1.8
+      value: 1.5
       objectReference: {fileID: 0}
     - target: {fileID: 8450527043654857676, guid: 72bdf75f053205c41a1f5636298bc4aa, type: 3}
       propertyPath: defaultDifficulty

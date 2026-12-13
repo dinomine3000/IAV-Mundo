@@ -49,7 +49,18 @@ public class PlayerController : MonoBehaviour
             transform.position.z + randomCircle.y);
 
         ravineAgent = Instantiate(ravineAgentPrefab, spawnPos, Quaternion.identity);
-        ravineAgent.GetComponent<RavineAgentInference>().targetTransform = transform;
+        RavineAgentInference inference1;
+        if(ravineAgent.TryGetComponent(out inference1))
+        {
+            inference1.targetTransform = transform;
+        }
+
+
+        RavineAgentInference2 inference2;
+        if (ravineAgent.TryGetComponent(out inference2))
+        {
+            inference2.targetTransform = transform;
+        }
     }
 
     void Movement()

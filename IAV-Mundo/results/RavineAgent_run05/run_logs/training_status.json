@@ -30,15 +30,24 @@
                 "auxillary_file_paths": [
                     "results\\RavineAgent_run05\\RavineAgent\\RavineAgent-568118.pt"
                 ]
+            },
+            {
+                "steps": 873736,
+                "file_path": "results\\RavineAgent_run05\\RavineAgent\\RavineAgent-873736.onnx",
+                "reward": 1.5859266415076412,
+                "creation_time": 1797109684.8180723,
+                "auxillary_file_paths": [
+                    "results\\RavineAgent_run05\\RavineAgent\\RavineAgent-873736.pt"
+                ]
             }
         ],
         "final_checkpoint": {
-            "steps": 568118,
+            "steps": 873736,
             "file_path": "results\\RavineAgent_run05\\RavineAgent.onnx",
-            "reward": 0.8101814990597112,
-            "creation_time": 1797103162.3844984,
+            "reward": 1.5859266415076412,
+            "creation_time": 1797109684.8180723,
             "auxillary_file_paths": [
-                "results\\RavineAgent_run05\\RavineAgent\\RavineAgent-568118.pt"
+                "results\\RavineAgent_run05\\RavineAgent\\RavineAgent-873736.pt"
             ]
         }
     },

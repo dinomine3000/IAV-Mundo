@@ -70,7 +70,7 @@ environment_parameters:
     - value:
         sampler_type: constant
         sampler_parameters:
-          seed: 7219
+          seed: 5556
           value: 0
       name: L0_target
       completion_criteria:
@@ -83,7 +83,7 @@ environment_parameters:
     - value:
         sampler_type: constant
         sampler_parameters:
-          seed: 7220
+          seed: 5557
           value: 1
       name: L1_ravines
       completion_criteria: null

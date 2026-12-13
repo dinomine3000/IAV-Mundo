@@ -70,15 +70,8 @@ public class RavineAgentInference : Agent
 
         if (actions.DiscreteActions.Length > 0 && actions.DiscreteActions[0] == 1 && grounded && !isJumping)
         {
-            float jumpInput = actions.ContinuousActions.Length > 2
-                ? Mathf.Clamp01(actions.ContinuousActions[2])
-                : 1f;
-
-            if (jumpInput > jumpThreshold)
-            {
-                velocity.y = maxJump;
-                isJumping = true;
-            }
+            velocity.y = maxJump;
+            isJumping = true;
         }
 
         velocity.y -= gravity * Time.deltaTime;

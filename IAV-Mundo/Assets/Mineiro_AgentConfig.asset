@@ -24,8 +24,7 @@ MonoBehaviour:
     fazes favores.\nGuardas um bloco de min\xE9rio de diamante, a pedra mais preciosa
     que j\xE1 encontraste. Se come\xE7ares a simpatizar com o jogador, podes oferecer-lho."
   answerGuideline: "Responde em 1 a 3 frases curtas, em portugu\xEAs europeu, sempre
-    em personagem. Por defeito conversas. Em cada resposta registas como mudou a
-    tua opini\xE3o."
+    em personagem. Por defeito conversas."
   tools:
   - name: AlterarOpiniao
     description: "Regista como a \xFAltima mensagem do jogador mudou a tua opini\xE3o

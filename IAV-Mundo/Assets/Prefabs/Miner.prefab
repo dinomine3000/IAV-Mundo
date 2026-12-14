@@ -1062,7 +1062,7 @@ MonoBehaviour:
   dislikeThreshold: -30
   likeThreshold: 50
   giftThreshold: 35
-  pointsPerStep: 10
+  pointsPerStep: 50
 --- !u!114 &1576006472762377131
 MonoBehaviour:
   m_ObjectHideFlags: 0
